@@ -176,7 +176,13 @@ namespace ReflectionCorner.Migrations
 
                     b.HasIndex("CustomReviewTypeId");
 
+                    b.HasIndex("IsPublic");
+
                     b.HasIndex("ParentId");
+
+                    b.HasIndex("Title");
+
+                    b.HasIndex("Type");
 
                     b.HasIndex("UserId");
 
