@@ -10,6 +10,26 @@
 <div class="page">
     <AuthorizeView>
         <Authorized>
+            <MudAppBar Color="Color.Primary" Fixed="false" Dense="@dense" Elevation="@elevation">
+                <MudSpacer />
+                <a class="navbar-brand" href="/latest">ReflectionCorner</a>
+                <MudSpacer />
+                <a class="btn btn-outline-light mx-1" href="/home">Home</a>
+                <a class="btn btn-outline-light mx-1" href="/search">Search</a>
+                <a class="btn btn-outline-light mx-1" href="/manage-review-types">Manage Types</a>
+                <a class="btn btn-outline-light mx-1" href="/add-review">Add Review</a>
+                <a class="btn btn-outline-light mx-1" href="/my-reviews">My Reviews</a>
+                <a class="btn btn-outline-light mx-1" href="/profile">Profile</a>
+                <MudSpacer />
+                <button class="btn btn-logout-red mx-1 logout-button" @onclick="Logout">Logout</button>
+                <MudSpacer />
+            </MudAppBar>
+
+
+
+
+
+
             <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
                 <div class="container">
                     <div class="navbar-nav d-flex flex-row w-100">
@@ -27,11 +47,11 @@
                         </div>
                     </div>
                 </div>
-            </nav>
+            </nav> 
         </Authorized>
     </AuthorizeView>
 
-    <main class="container mt-4">
+    <main>
         @Body
     </main>
 </div>
@@ -43,4 +63,7 @@
         authStateProvider.MarkUserAsLoggedOut();
         NavigationManager.NavigateTo("/");
     }
+
+    int elevation = 4;
+    bool dense = false;
 }

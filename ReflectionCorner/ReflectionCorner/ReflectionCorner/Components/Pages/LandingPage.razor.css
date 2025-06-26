@@ -1,0 +1,111 @@
+﻿@@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+* {
+    font-family: 'Poppins', sans-serif;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0rem 1rem;
+    height: 50%;
+    max-height: 800px;
+}
+
+.page-container_theme1 {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+}
+
+.page-container_theme2 {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background: linear-gradient(135deg, #ffdde1 0%, #ee9ca7 100%);
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0rem 5rem;
+    background-color: transparent;
+    box-shadow: none;
+}
+
+.nav-links {
+    padding: 0;
+    display: flex;
+    gap: 2rem;
+}
+
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    align-items: center;
+    padding: 7rem 1rem 4rem 1rem;
+    text-align: center;
+}
+
+.hero-title {
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: #1e3a8a;
+    margin-bottom: 1.5rem;
+}
+
+.hero-subtitle {
+    font-size: 1.25rem;
+    color: #555;
+    margin-bottom: 3rem;
+}
+
+.button-group {
+    display: flex;
+    justify-content: center;
+    padding: 3rem;
+}
+
+.primary-action {
+    border-radius: 12px;
+    padding: 0.8rem 2.5rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.theme-toggle-container {
+    position: fixed;
+    bottom: 5rem;
+    right: 5rem;
+    z-index: 999;
+    background-color: rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(4px);
+    border-radius: 12px;
+    padding: 0.5rem 1rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.theme-switch .mud-switch-base {
+    transform: scale(1.2);
+}
+
+.theme-switch label {
+    font-weight: 600;
+    margin-left: 0.5rem;
+}
+
+@media (max-width: 600px) {
+    .hero-title {
+        font-size: 2.5rem;
+    }
+
+    .nav-links {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+}

@@ -29,4 +29,8 @@
 	<PackageReference Include="System.Private.Uri" Version="4.3.2" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="wwwroot\images\" />
+  </ItemGroup>
+
 </Project>
