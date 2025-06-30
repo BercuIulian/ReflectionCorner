@@ -3,14 +3,16 @@
 @using ReflectionCorner.Data
 @using System.ComponentModel.DataAnnotations
 @using Microsoft.EntityFrameworkCore
+@using ReflectionCorner.Services
 @inject ApplicationDbContext Context
 @inject NavigationManager NavigationManager
 @inject ISnackbar Snackbar
+@inject ThemeService ThemeService
 
-<div class="signup-page">
+<div class="@CurrentTheme">
     <header class="header">
         <MudLink Href="/" Underline="Underline.None">
-            <MudText Typo="Typo.h5" Class="brand">ReflectionCorner</MudText>
+            <MudImage Src="images/ReflectionCornerTransparentShorter.png" Alt="Hero Image" Class="rounded-lg" Style="width: 100%;" />
         </MudLink>
     </header>
 
@@ -67,7 +69,7 @@
 
                 <MudButton ButtonType="ButtonType.Submit"
                            Variant="Variant.Filled"
-                           Color="Color.Primary"
+                           Color="ThemeService.IsDarkTheme ? Color.Secondary : Color.Primary"
                            FullWidth="true"
                            Size="Size.Large"
                            Class="submit-btn">
@@ -78,118 +80,41 @@
             <div class="signup-footer">
                 <MudText Align="Align.Center">
                     Already have an account?
-                    <MudLink Href="/login" Underline="Underline.Always" Color="Color.Primary">Log in</MudLink>
+                    <MudLink Href="/login" Underline="Underline.Always" Color="ThemeService.IsDarkTheme? Color.Secondary: Color.Primary">Log in</MudLink>
                 </MudText>
             </div>
         </div>
     </main>
 
-    <footer class="footer">
-        <MudLink Href="/privacy" Underline="Underline.None" Class="footer-link">Privacy Policy</MudLink>
-        <MudLink Href="/terms" Underline="Underline.None" Class="footer-link">Terms of Service</MudLink>
-    </footer>
+    <div class="theme-toggle-container">
+        <MudSwitch T="bool"
+                   Color="Color.Primary"
+                   UncheckedColor="Color.Secondary"
+                   @bind-Value="ThemeService.IsDarkTheme"
+                   Label="@GetSwitchLabel()"
+                   Class="theme-switch" />
+    </div>
 </div>
-
-<style>
-    @@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
-
-    * {
-        font-family: 'Poppins', sans-serif;
-    }
-
-    .signup-page {
-        display: flex;
-        flex-direction: column;
-        min-height: 100vh;
-        background: linear-gradient(to bottom, #f0f4f8, #d9e2ec);
-        font-family: 'Poppins', sans-serif;
-    }
-
-    .header {
-        display: flex;
-        justify-content: center;
-        padding: 1rem;
-    }
-
-    .brand {
-        font-weight: 600;
-        font-size: 1.5rem;
-        color: #333;
-    }
-
-    .main-section {
-        flex: 1;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        padding: 1rem;
-    }
-
-    .signup-card {
-        background: #ffffff;
-        padding: 2rem 2rem;
-        border-radius: 16px;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-        width: 100%;
-        max-width: 400px;
-    }
-
-    .signup-title {
-        margin-bottom: 1rem;
-        font-weight: 600;
-        color: #333;
-    }
-
-    .signup-form {
-        display: flex;
-        flex-direction: column;
-        gap: 0.8rem;
-    }
-
-    .form-group {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .form-input {
-        margin-bottom: 0.rem;
-    }
-
-    .error-alert {
-        margin-bottom: 1rem;
-    }
-
-    .submit-btn {
-        margin-top: 0rem;
-        height: 50px;
-        border-radius: 12px;
-        font-weight: 600;
-        font-size: 1rem;
-    }
-
-    .signup-footer {
-        margin-top: 1rem;
-        text-align: center;
-        font-size: 0.9rem;
-    }
-
-    .footer {
-        display: flex;
-        justify-content: center;
-        gap: 1rem;
-        padding: 1rem 0;
-        background-color: transparent;
-        font-size: 0.8rem;
-    }
-
-    .footer-link {
-        color: #555;
-    }
-</style>
 
 @code {
     private SignUpModel signUpModel = new SignUpModel();
     private string? errorMessage;
+
+    private string CurrentTheme => ThemeService.IsDarkTheme ? "signup-page_theme2" : "signup-page_theme1";
+
+    protected override void OnInitialized()
+    {
+        ThemeService.OnThemeChanged += UpdateTheme;
+    }
+
+    private void UpdateTheme() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        ThemeService.OnThemeChanged -= UpdateTheme;
+    }
+
+    private string GetSwitchLabel() => ThemeService.IsDarkTheme ? "🌙 Blue" : "☀️ Pink";
 
     private class SignUpModel
     {

@@ -1,50 +1,34 @@
 ﻿@using ReflectionCorner.Areas.Identity
+@using ReflectionCorner.Services
 @inherits LayoutComponentBase
 @inject NavigationManager NavigationManager
 @inject AuthenticationStateProvider AuthenticationStateProvider
+@inject ThemeService ThemeService
 
 <MudThemeProvider />
 <MudDialogProvider />
 <MudSnackbarProvider />
 
-<div class="page">
+<div class="">
     <AuthorizeView>
         <Authorized>
-            <MudAppBar Color="Color.Primary" Fixed="false" Dense="@dense" Elevation="@elevation">
-                <MudSpacer />
-                <a class="navbar-brand" href="/latest">ReflectionCorner</a>
-                <MudSpacer />
-                <a class="btn btn-outline-light mx-1" href="/home">Home</a>
-                <a class="btn btn-outline-light mx-1" href="/search">Search</a>
-                <a class="btn btn-outline-light mx-1" href="/manage-review-types">Manage Types</a>
-                <a class="btn btn-outline-light mx-1" href="/add-review">Add Review</a>
-                <a class="btn btn-outline-light mx-1" href="/my-reviews">My Reviews</a>
-                <a class="btn btn-outline-light mx-1" href="/profile">Profile</a>
-                <MudSpacer />
-                <button class="btn btn-logout-red mx-1 logout-button" @onclick="Logout">Logout</button>
-                <MudSpacer />
-            </MudAppBar>
-
-
-
-
-
-
-            <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <nav class="@CurrentTheme">
                 <div class="container">
-                    <div class="navbar-nav d-flex flex-row w-100">
-                        <div class="nav-focuse_left">
-                            <a class="navbar-brand" href="/latest">ReflectionCorner</a>
-                        </div>
-                        <div class="nav-focuse_right">
-                            <a class="btn btn-outline-light mx-1" href="/home">Home</a>
-                            <a class="btn btn-outline-light mx-1" href="/search">Search</a>
-                            <a class="btn btn-outline-light mx-1" href="/manage-review-types">Manage Types</a>
-                            <a class="btn btn-outline-light mx-1" href="/add-review">Add Review</a>
-                            <a class="btn btn-outline-light mx-1" href="/my-reviews">My Reviews</a>
-                            <a class="btn btn-outline-light mx-1" href="/profile">Profile</a>
-                            <button class="btn btn-logout-red mx-1 logout-button" @onclick="Logout">Logout</button>
-                        </div>
+                    <div>
+                        <MudLink Href="/home" Class="" Underline="Underline.None">
+                            <MudImage Src="images/ReflectionCornerTransparentNavBar.png" Alt="Hero Image" Class="rounded-lg" Style="width: 100%;" />
+                        </MudLink>
+                    </div>
+                    <div>                        
+                        <a class="btn btn-outline-light mx-1" href="/latest">Latest</a>
+                        <a class="btn btn-outline-light mx-1" href="/search">Search</a>
+                        <a class="btn btn-outline-light mx-1" href="/manage-review-types">Manage Types</a>
+                        <a class="btn btn-outline-light mx-1" href="/add-review">Add Review</a>
+                        <a class="btn btn-outline-light mx-1" href="/my-reviews">My Reviews</a>
+                        <a class="btn btn-outline-light mx-1" href="/profile">Profile</a>
+                    </div>
+                    <div>
+                        <button class="btn btn-logout-red mx-1 logout-button" @onclick="Logout">Logout</button>
                     </div>
                 </div>
             </nav> 
@@ -57,13 +41,11 @@
 </div>
 
 @code {
+    private string CurrentTheme => ThemeService.IsDarkTheme ? "navbar_theme2" : "navbar_theme1";
     private async Task Logout()
     {
         var authStateProvider = (CustomAuthenticationStateProvider)AuthenticationStateProvider;
         authStateProvider.MarkUserAsLoggedOut();
         NavigationManager.NavigateTo("/");
     }
-
-    int elevation = 4;
-    bool dense = false;
 }

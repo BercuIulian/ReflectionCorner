@@ -1,58 +1,54 @@
-﻿
-.navbar .container {
+﻿.container {
     display: flex;
-    justify-content: center;
+    justify-content: space-between;
     align-items: center;
-    flex-wrap: wrap;
 }
 
-.navbar {
-    background-color: #a1a7d8;
-    padding: 1rem 1.5rem;
+/* THEME 1: Blue-Purple Gradient */
+.navbar_theme1 {
+    background: #9ca4e3;
+    padding: 1rem 7rem 0.5rem 5rem;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    max-width: 63%;
+    max-width: 100%;
     margin: 0 auto;
 }
 
-    .navbar .btn-outline-light {
-        color: #fff;
-        border-color: #8790c7;
+    .navbar_theme1 .btn-outline-light {
+        color: #2c3e50;
+        border-color: #6a5acd;
         background-color: transparent;
+        font-weight: 500;
+        font-size: 20px;
     }
 
-        .navbar .btn-outline-light:hover {
-            background-color: #8790c7; /* slightly darker tone of #a1a7d8 */
-            border-color: #8790c7;
-            color: white;
+        .navbar_theme1 .btn-outline-light:hover {
+            background-color: #6a5acd;
+            color: #ffffff;
+            border-color: #6a5acd;
         }
 
-
-.navbar-nav {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
+/* THEME 2: Peach-Pink Gradient */
+.navbar_theme2 {
+    background: #d58499fa;
+    padding: 1rem 7rem 0.5rem 5rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    max-width: 100%;
+    margin: 0 auto;
 }
 
-.nav-focuse_left,
-.nav-focuse_right {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 20px;
-}
-
-@media (max-width: 992px) {
-    .nav-focuse_left {
-        justify-content: center;
-        flex-grow: 0;
+    .navbar_theme2 .btn-outline-light {
+        color: #4e1d3f;
+        border-color: #d63384;
+        background-color: transparent;
+        font-weight: 500;
+        font-size: 20px;
     }
 
-    .nav-focuse_right {
-        justify-content: center;
-        flex-grow: 0;
-    }
-}
+        .navbar_theme2 .btn-outline-light:hover {
+            background-color: #d63384;
+            color: #ffffff;
+            border-color: #d63384;
+        }
 
 .btn-logout-red {
     background-color: #e53935;
@@ -60,8 +56,15 @@
     border: none;
     border-radius: 15px;
     padding: 0.5rem 1rem;
+    font-weight: 600;
 }
 
     .btn-logout-red:hover {
         background-color: #c62828;
     }
+
+
+.navbar_theme1 .container > div:nth-child(2),
+.navbar_theme2 .container > div:nth-child(2) {
+    margin: 0px 150px 0px 0px;
+}

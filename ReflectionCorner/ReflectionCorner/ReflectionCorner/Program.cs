@@ -21,6 +21,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthenticationStateProvider>();
 
 builder.Services.AddScoped<SearchService>();
+builder.Services.AddScoped<ThemeService>();
 
 builder.Services.AddMudServices();
 

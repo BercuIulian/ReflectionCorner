@@ -1,22 +1,24 @@
 ﻿@page "/"
 @inject NavigationManager NavigationManager
+@inject ThemeService ThemeService
 @using MudBlazor
+@using ReflectionCorner.Services
 
-<div class="@theme">
+<div class="@CurrentTheme">
     <header class="header">
         <div class="logo">
             <MudImage Src="images/ReflectionCornerTransparent.png" Alt="Hero Image" Class="rounded-lg" Style="width: 100%;" />
         </div>
         <nav class="nav-links">
             <MudButton Variant="Variant.Outlined"
-                       Color="@(IsThemeToggled ? Color.Secondary : Color.Primary)"
+                       Color="@(ThemeService.IsDarkTheme ? Color.Secondary : Color.Primary)"
                        Size="Size.Large"
                        OnClick="@(() => NavigationManager.NavigateTo("/login"))">
                 Login
             </MudButton>
 
             <MudButton Variant="Variant.Filled"
-                       Color="@(IsThemeToggled ? Color.Secondary : Color.Primary)"
+                       Color="@(ThemeService.IsDarkTheme ? Color.Secondary : Color.Primary)"
                        Size="Size.Large"
                        OnClick="@(() => NavigationManager.NavigateTo("/signup"))">
                 Sign Up
@@ -35,7 +37,7 @@
 
         <div class="button-group">
             <MudButton Variant="Variant.Filled"
-                       Color="@(IsThemeToggled ? Color.Secondary : Color.Primary)"
+                       Color="@(ThemeService.IsDarkTheme ? Color.Secondary : Color.Primary)"
                        Size="Size.Large"
                        Class="primary-action"
                        OnClick="@(() => NavigationManager.NavigateTo("/signup"))">
@@ -48,15 +50,27 @@
         <MudSwitch T="bool"
                    Color="Color.Primary"
                    UncheckedColor="Color.Secondary"
-                   @bind-Value="IsThemeToggled"
+                   @bind-Value="ThemeService.IsDarkTheme"
                    Label="@GetSwitchLabel()"
                    Class="theme-switch" />
     </div>
 </div>
 
 @code {
-    private string theme => IsThemeToggled ? "page-container_theme2" : "page-container_theme1";
-    private bool IsThemeToggled = false;
-    private string GetSwitchLabel() => IsThemeToggled ? "🌙 Blue" : "☀️ Pink";
+    private string CurrentTheme => ThemeService.IsDarkTheme ? "page-container_theme2" : "page-container_theme1";
+
+    protected override void OnInitialized()
+    {
+        ThemeService.OnThemeChanged += UpdateTheme;
+    }
+
+    private void UpdateTheme() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        ThemeService.OnThemeChanged -= UpdateTheme;
+    }
+
+    private string GetSwitchLabel() => ThemeService.IsDarkTheme ? "🌙 Blue" : "☀️ Pink";
 
 }

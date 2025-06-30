@@ -1,15 +1,19 @@
 ﻿@page "/home"
+@using ReflectionCorner.Services
 @attribute [Authorize]
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager NavigationManager
+@inject ThemeService ThemeService
 
-<div class="home-page">
+<div class="@CurrentTheme">
     <div class="welcome-card">
         <h1 class="welcome-title">Welcome to ReflectionCorner</h1>
 
         @if (!string.IsNullOrEmpty(username))
         {
-            <p class="welcome-message">Hi <strong>@username</strong>, welcome back to ReflectionCorner!</p>
+            <p class="welcome-message">Hi
+                <MudText HtmlTag="strong" Style="font-weight: bold; font-size: 1.6rem;" Color="ThemeService.IsDarkTheme? Color.Secondary: Color.Primary">@username</MudText>
+                , welcome back to ReflectionCorner!</p>
         }
         else
         {
@@ -20,6 +24,8 @@
 
 @code {
     private string username = "";
+
+    private string CurrentTheme => ThemeService.IsDarkTheme ? "home-page_theme2" : "home-page_theme1";
 
     protected override async Task OnInitializedAsync()
     {

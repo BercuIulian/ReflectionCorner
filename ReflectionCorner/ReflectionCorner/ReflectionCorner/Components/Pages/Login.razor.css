@@ -1,0 +1,105 @@
+﻿@@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+* {
+    font-family: 'Poppins', sans-serif;
+}
+
+.page-container_theme1 {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+    font-family: 'Poppins', sans-serif;
+}
+
+.page-container_theme2 {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #ffd1d6 0%, #ee9ca7 100%);
+    font-family: 'Poppins', sans-serif;
+}
+
+.header {
+    display: flex;
+    justify-content: center;
+    padding: 5rem 0rem 0rem 0rem;
+}
+
+.main-section {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.login-card {
+    background: #ffffff;
+    padding: 2rem 2rem;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 400px;
+}
+
+.form-title {
+    font-weight: 600;
+    margin-bottom: 2rem;
+    color: #222;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-field {
+    margin-bottom: 1.5rem;
+}
+
+.input-field {
+    font-size: 1rem;
+}
+
+.form-actions {
+    margin-top: 1.5rem;
+}
+
+.submit-button {
+    height: 48px;
+    font-weight: 600;
+    border-radius: 8px;
+    text-transform: none;
+}
+
+.error-alert {
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+}
+
+.form-footer {
+    margin-top: 2rem;
+    text-align: center;
+}
+
+.theme-toggle-container {
+    position: fixed;
+    bottom: 5rem;
+    right: 5rem;
+    z-index: 999;
+    background-color: rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(4px);
+    border-radius: 12px;
+    padding: 0.5rem 1rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.theme-switch .mud-switch-base {
+    transform: scale(1.2);
+}
+
+.theme-switch label {
+    font-weight: 600;
+    margin-left: 0.5rem;
+}

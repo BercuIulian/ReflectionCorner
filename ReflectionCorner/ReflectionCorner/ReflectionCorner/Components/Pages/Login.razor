@@ -4,20 +4,21 @@
 @using ReflectionCorner.Data
 @using Microsoft.EntityFrameworkCore
 @using System.ComponentModel.DataAnnotations
+@using ReflectionCorner.Services
 @inject ApplicationDbContext Context
 @inject NavigationManager NavigationManager
 @inject AuthenticationStateProvider AuthenticationStateProvider
-@inject ISnackbar Snackbar
+@inject ThemeService ThemeService
 
-<div class="page-container">
+<div class="@CurrentTheme">
     <header class="header">
         <MudLink Href="/" Underline="Underline.None">
-            <MudText Typo="Typo.h5" Class="brand">ReflectionCorner</MudText>
+            <MudImage Src="images/ReflectionCornerTransparentShorter.png" Alt="Hero Image" Class="rounded-lg" Style="width: 100%;" />
         </MudLink>
     </header>
 
-    <main class="main-content">
-        <div class="form-box">
+    <main class="main-section">
+        <div class="login-card">
             <MudText Typo="Typo.h3" Align="Align.Center" Class="form-title">Log In</MudText>
 
             <EditForm Model="@loginModel" OnValidSubmit="HandleValidSubmit" Class="auth-form">
@@ -50,7 +51,7 @@
                 <div class="form-actions">
                     <MudButton ButtonType="ButtonType.Submit"
                                Variant="Variant.Filled"
-                               Color="Color.Primary"
+                               Color="ThemeService.IsDarkTheme ? Color.Secondary : Color.Primary"
                                FullWidth="true"
                                Size="Size.Large"
                                Class="submit-button">
@@ -62,126 +63,41 @@
             <div class="form-footer">
                 <MudText Align="Align.Center" Typo="Typo.body2">
                     Don't have an account?
-                    <MudLink Href="/signup" Underline="Underline.Always" Color="Color.Primary">Sign up</MudLink>
+                    <MudLink Href="/signup" Underline="Underline.Always" Color="ThemeService.IsDarkTheme? Color.Secondary: Color.Primary">Sign up</MudLink>
                 </MudText>
             </div>
         </div>
     </main>
 
-    <footer class="footer">
-        <MudLink Href="/privacy" Underline="Underline.None" Class="footer-link">Privacy Policy</MudLink>
-        <MudLink Href="/terms" Underline="Underline.None" Class="footer-link">Terms of Service</MudLink>
-    </footer>
+    <div class="theme-toggle-container">
+        <MudSwitch T="bool"
+                   Color="Color.Primary"
+                   UncheckedColor="Color.Secondary"
+                   @bind-Value="ThemeService.IsDarkTheme"
+                   Label="@GetSwitchLabel()"
+                   Class="theme-switch" />
+    </div>
 </div>
-
-<style>
-    @@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
-
-    * {
-        font-family: 'Poppins', sans-serif;
-    }
-
-    .page-container {
-        display: flex;
-        flex-direction: column;
-        min-height: 100vh;
-        background: linear-gradient(180deg, #ffffff 0%, #f0f4ff 100%);
-        font-family: 'Poppins', sans-serif;
-    }
-
-    .header {
-        display: flex;
-        justify-content: center;
-        padding: 1rem;
-    }
-
-    .brand {
-        font-weight: 700;
-        font-size: 1.75rem;
-        color: #333;
-        text-decoration: none;
-        align-items: center;
-    }
-
-    .main-content {
-        flex: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 2rem;
-    }
-
-    .form-box {
-        background: white;
-        padding: 3rem 2rem;
-        border-radius: 12px;
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
-        width: 100%;
-        max-width: 400px;
-    }
-
-    .form-title {
-        font-weight: 600;
-        margin-bottom: 2rem;
-        color: #222;
-    }
-
-    .auth-form {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .form-field {
-        margin-bottom: 1.5rem;
-    }
-
-    .input-field {
-        font-size: 1rem;
-    }
-
-    .form-actions {
-        margin-top: 1.5rem;
-    }
-
-    .submit-button {
-        height: 48px;
-        font-weight: 600;
-        border-radius: 8px;
-        text-transform: none;
-    }
-
-    .error-alert {
-        margin-top: 1rem;
-        margin-bottom: 1rem;
-    }
-
-    .form-footer {
-        margin-top: 2rem;
-        text-align: center;
-    }
-
-    .footer {
-        display: flex;
-        justify-content: center;
-        gap: 2rem;
-        padding: 2rem;
-        font-size: 0.875rem;
-        color: #777;
-    }
-
-    .footer-link {
-        color: #777;
-        transition: color 0.3s;
-    }
-
-        .footer-link:hover {
-            color: #333;
-        }
-</style>
 
 @code {
     private LoginModel loginModel = new LoginModel();
     private string errorMessage;
+
+    private string CurrentTheme => ThemeService.IsDarkTheme ? "page-container_theme2" : "page-container_theme1";
+
+    protected override void OnInitialized()
+    {
+        ThemeService.OnThemeChanged += UpdateTheme;
+    }
+
+    private void UpdateTheme() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        ThemeService.OnThemeChanged -= UpdateTheme;
+    }
+
+    private string GetSwitchLabel() => ThemeService.IsDarkTheme ? "🌙 Blue" : "☀️ Pink";
 
     private class LoginModel
     {
@@ -199,7 +115,6 @@
         if (user != null)
         {
             ((CustomAuthenticationStateProvider)AuthenticationStateProvider).MarkUserAsAuthenticated(user);
-            Snackbar.Add("Logged in successfully!", Severity.Success);
             NavigationManager.NavigateTo("/home");
         }
         else
