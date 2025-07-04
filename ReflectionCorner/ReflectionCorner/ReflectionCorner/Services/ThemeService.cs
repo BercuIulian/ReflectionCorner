@@ -2,19 +2,30 @@
 {
     public class ThemeService
     {
-        public bool IsDarkTheme {  get; set; }
+        private bool _isDarkTheme;
+
+        public bool IsDarkTheme
+        {
+            get => _isDarkTheme;
+            set
+            {
+                if (_isDarkTheme == value)
+                    return;
+
+                _isDarkTheme = value;
+                NotifyThemeChanged();
+            }
+        }
 
         public event Action? OnThemeChanged;
 
         public void ToggleTheme()
         {
-            IsDarkTheme = !IsDarkTheme;
-            OnThemeChanged?.Invoke();
+            IsDarkTheme = !_isDarkTheme;
         }
 
-        public void SetTheme(bool isDark)
+        private void NotifyThemeChanged()
         {
-            IsDarkTheme = isDark;
             OnThemeChanged?.Invoke();
         }
     }

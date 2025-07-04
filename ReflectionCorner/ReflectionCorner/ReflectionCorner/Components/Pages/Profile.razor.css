@@ -1,4 +1,20 @@
-﻿.profile-container {
+﻿.home-page_theme1 {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 90vh;
+    background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+}
+
+.home-page_theme2 {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 90vh;
+    background: linear-gradient(135deg, #ffd1d6 0%, #ee9ca7 100%);
+}
+
+.profile-container {
     max-width: 600px;
     margin: 2rem auto;
     padding: 1rem;
@@ -38,23 +54,14 @@
 
 .profile-actions {
     display: flex;
-    gap: 1rem;
+    gap: 10rem;
     margin-top: 1.5rem;
 }
-
-    .profile-actions .btn {
-        min-width: 120px;
-        font-weight: 500;
-        padding: 0.5rem 1rem;
-        border-radius: 8px;
-    }
 
 .btn-danger-red {
     background-color: #e53935;
     color: white;
     border: none;
-    border-radius: 15px;
-    padding: 0.5rem 1rem;
     margin-left : 14.9rem;
 }
 
@@ -62,13 +69,23 @@
         background-color: #c62828;
     }
 
-.home-page {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 55vh;
-    border-radius: 46px;
-    background: linear-gradient(135deg, #82a0cd 30%, #636aa3 100%);
-    padding: 1rem;
-    margin-top: 12%;
+.theme-toggle-container {
+    position: fixed;
+    bottom: 5rem;
+    right: 5rem;
+    z-index: 999;
+    background-color: rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(4px);
+    border-radius: 12px;
+    padding: 0.5rem 1rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.theme-switch .mud-switch-base {
+    transform: scale(1.2);
+}
+
+.theme-switch label {
+    font-weight: 600;
+    margin-left: 0.5rem;
 }

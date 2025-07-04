@@ -2,26 +2,51 @@
 @using ReflectionCorner.Areas.Identity
 @using System.Security.Claims
 @using ReflectionCorner.Data
+@using ReflectionCorner.Services
 @attribute [Authorize]
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject ApplicationDbContext Context
 @inject NavigationManager NavigationManager
+@inject ThemeService ThemeService
 
 
-<div class="home-page">
-    <div class="profile-container">
+<div class="@CurrentTheme">
+    <div>
         <h2 class="profile-title">Your Profile</h2>
 
         <div class="profile-card">
-            <h5 class="mb-3">@($"{currentUser?.FirstName ?? ""} {currentUser?.LastName ?? ""}")</h5>
-            <p class="profile-field"><span class="profile-label">Usernames:</span> @username</p>
-            <p class="profile-field"><span class="profile-label">Email:</span> @email</p>
-            <p class="profile-field"><span class="profile-label">Contact:</span> @(currentUser?.Contact ?? "Not provided")</p>
-            <p class="profile-field"><span class="profile-label">Profile Status:</span> @(currentUser?.IsPublic == true ? "Public" : "Private")</p>
+            <MudText Align="Align.Center" Style="font-weight: bold; font-size: 1.6rem;" Color="ThemeService.IsDarkTheme? Color.Secondary: Color.Primary">@($"{currentUser?.FirstName ?? ""} {currentUser?.LastName ?? ""}")</MudText>
+            <p class="profile-field">
+                <MudText Inline="true" Style="font-weight: bold; font-size: 1.1rem;" Color="ThemeService.IsDarkTheme? Color.Secondary: Color.Primary">Username:</MudText>
+            @username</p>
+            <p class="profile-field">
+                <MudText Inline="true" Style="font-weight: bold; font-size: 1.1rem;" Color="ThemeService.IsDarkTheme? Color.Secondary: Color.Primary">Email:</MudText>
+                @email</p>
+            <p class="profile-field">
+                <MudText Inline="true" Style="font-weight: bold; font-size: 1.1rem;" Color="ThemeService.IsDarkTheme? Color.Secondary: Color.Primary">Contact:</MudText>
+            @(currentUser?.Contact ?? "Not provided")</p>
+            <p class="profile-field">
+                <MudText Inline="true" Style="font-weight: bold; font-size: 1.1rem;" Color="ThemeService.IsDarkTheme? Color.Secondary: Color.Primary">Profile Status:</MudText>
+                @(currentUser?.IsPublic == true ? "Public" : "Private")</p>
 
-            <div class="profile-actions">
-                <button class="btn btn-primary" @onclick="NavigateToEditProfile">Edit Profile</button>
-                <button class="btn btn-danger-red" @onclick="ShowDeleteConfirmation">Delete Profile</button>
+            <div class="profile-actions">                
+                <MudButton ButtonType="ButtonType.Submit"
+                           Variant="Variant.Filled"
+                           Color="ThemeService.IsDarkTheme ? Color.Secondary : Color.Primary"
+                           FullWidth="true"
+                           OnClick="NavigateToEditProfile"
+                           Class="submit-button">
+                    Edit Profile
+                </MudButton>
+                <MudButton ButtonType="ButtonType.Submit"
+                           Variant="Variant.Filled"
+                           Color="Color.Error"
+                           FullWidth="true"
+                           OnClick="ShowDeleteConfirmation"
+                           Class="submit-button">
+                    Delete Profile
+                </MudButton>
+                @* <button class="btn btn-danger-red" @onclick="ShowDeleteConfirmation">Delete Profile</button> *@
             </div>
         </div>
 
@@ -35,6 +60,15 @@
             </div>
         }
     </div>
+
+    <div class="theme-toggle-container">
+        <MudSwitch T="bool"
+                   Color="Color.Primary"
+                   UncheckedColor="Color.Secondary"
+                   @bind-Value="ThemeService.IsDarkTheme"
+                   Label="@GetSwitchLabel()"
+                   Class="theme-switch" />
+    </div>
 </div>
 
 
@@ -46,8 +80,12 @@
     private string errorMessage = "";
     private User currentUser;
 
+    private string CurrentTheme => ThemeService.IsDarkTheme ? "home-page_theme2" : "home-page_theme1";
+
     protected override async Task OnInitializedAsync()
     {
+        ThemeService.OnThemeChanged += UpdateTheme;
+        
         var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
         var user = authState.User;
 
@@ -63,6 +101,15 @@
             NavigationManager.NavigateTo("/login");
         }
     }
+
+    private void UpdateTheme() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        ThemeService.OnThemeChanged -= UpdateTheme;
+    }
+
+    private string GetSwitchLabel() => ThemeService.IsDarkTheme ? "🌙 Blue" : "☀️ Pink";
 
     private void NavigateToEditProfile() => NavigationManager.NavigateTo("/edit-profile");
 
