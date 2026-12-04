@@ -69,6 +69,19 @@ public sealed class ReviewServiceTests : IDisposable
         Assert.True((await _service.SaveAsync(_aliceId, Build("text", 5))).Succeeded);
     }
 
+    [Theory]
+    [InlineData(ReviewType.Movie, "Title is required.")]
+    [InlineData(ReviewType.Custom, "Title is required.")]
+    [InlineData(ReviewType.TVShow, "TV show name is required.")]
+    [InlineData(ReviewType.Episode, "Episode name is required.")]
+    public async Task MissingTitle_IsRejected_WithTypeSpecificMessage(ReviewType type, string expected)
+    {
+        var result = await _service.SaveAsync(_aliceId, Form(type, title: "   "));
+
+        Assert.False(result.Succeeded);
+        Assert.Equal(expected, result.Error);
+    }
+
     [Fact]
     public async Task TypeNone_IsRejected()
     {
@@ -159,6 +172,38 @@ public sealed class ReviewServiceTests : IDisposable
 
         Assert.False(result.Succeeded);
         Assert.StartsWith("Title is too long", result.Error);
+    }
+
+    [Fact]
+    public async Task EpisodeEdit_ClearingTheNumber_IsRejected_AndTitleKeepsPrefix()
+    {
+        var form = Form(ReviewType.Episode, "Pilot");
+        form.ParentId = AddTvShow(_aliceId);
+        form.EpisodeNumber = 3;
+        var id = (await _service.SaveAsync(_aliceId, form)).ReviewId!.Value;
+
+        var edit = (await _service.GetForEditAsync(id, _aliceId))!;
+        edit.EpisodeNumber = null;
+        var result = await _service.SaveAsync(_aliceId, edit);
+
+        Assert.False(result.Succeeded);
+        Assert.Equal("Please enter the episode number.", result.Error);
+        await using var check = _factory.CreateDbContext();
+        Assert.Equal("Episode 3: Pilot", (await check.Reviews.SingleAsync(r => r.Id == id)).Title);
+    }
+
+    [Fact]
+    public async Task LegacyEpisodeWithoutNumber_CanStillBeEditedAsPlainTitle()
+    {
+        int id;
+        using (var db = _factory.CreateDbContext())
+            id = TestData.AddReview(db, _aliceId, "Season finale", ReviewType.Episode, parentId: AddTvShow(_aliceId)).Id;
+
+        var edit = (await _service.GetForEditAsync(id, _aliceId))!;
+        Assert.Null(edit.EpisodeNumber);
+        edit.Title = "Season finale (rewatch)";
+
+        Assert.True((await _service.SaveAsync(_aliceId, edit)).Succeeded);
     }
 
     [Theory]
@@ -288,5 +333,38 @@ public sealed class ReviewServiceTests : IDisposable
 
         var shows = await _service.GetLatestAsync("TVShow", "newest");
         Assert.Equal(["Show"], shows.Select(r => r.Title));
+    }
+
+    [Fact]
+    public async Task Latest_FiltersEpisodeAndCustom()
+    {
+        using (var db = _factory.CreateDbContext())
+        {
+            var type = TestData.AddReviewType(db, _aliceId, "Books");
+            TestData.AddReview(db, _aliceId, "Movie");
+            TestData.AddReview(db, _aliceId, "Episode 1: Pilot", ReviewType.Episode);
+            TestData.AddReview(db, _aliceId, "Dune", ReviewType.Custom, customReviewTypeId: type.Id);
+        }
+
+        Assert.Equal(["Episode 1: Pilot"], (await _service.GetLatestAsync("Episode", "newest")).Select(r => r.Title));
+        var custom = await _service.GetLatestAsync("Custom", "newest");
+        Assert.Equal(["Dune"], custom.Select(r => r.Title));
+        Assert.Equal("Books", custom[0].TypeName);
+    }
+
+    [Fact]
+    public async Task Latest_RatingSort_TreatsNullAsZero()
+    {
+        using (var db = _factory.CreateDbContext())
+        {
+            var now = DateTime.UtcNow;
+            TestData.AddReview(db, _aliceId, "Unrated show", ReviewType.TVShow, rating: null, content: null, createdAt: now);
+            TestData.AddReview(db, _aliceId, "One star", rating: 1, createdAt: now.AddMinutes(-10));
+            TestData.AddReview(db, _aliceId, "Five stars", rating: 5, createdAt: now.AddMinutes(-20));
+        }
+
+        var latest = await _service.GetLatestAsync("", "rating");
+
+        Assert.Equal(["Five stars", "One star", "Unrated show"], latest.Select(r => r.Title));
     }
 }

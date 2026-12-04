@@ -1,5 +1,6 @@
 ﻿@page "/signup"
 @using ReflectionCorner.Modules.Accounts.Services
+@inject ILogger<SignUp> Logger
 @inject IAccountService AccountService
 @inject NavigationManager NavigationManager
 @inject ISnackbar Snackbar
@@ -192,7 +193,17 @@
     {
         errorMessage = null;
 
-        var result = await AccountService.RegisterAsync(signUpModel);
+        AccountResult result;
+        try
+        {
+            result = await AccountService.RegisterAsync(signUpModel);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "[SignUp.HandleValidSubmit] Registration failed unexpectedly");
+            result = AccountResult.Failure("An error occurred while signing up. Please try again.");
+        }
+
         if (!result.Succeeded)
         {
             errorMessage = result.Error;

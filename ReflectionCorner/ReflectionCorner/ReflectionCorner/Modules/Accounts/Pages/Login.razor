@@ -1,5 +1,6 @@
 ﻿@page "/login"
 @using ReflectionCorner.Modules.Accounts.Services
+@inject ILogger<Login> Logger
 @inject IAccountService AccountService
 @inject LoginTicketStore LoginTickets
 @inject NavigationManager NavigationManager
@@ -182,7 +183,18 @@
     {
         errorMessage = null;
 
-        var user = await AccountService.ValidateCredentialsAsync(loginModel.Username, loginModel.Password);
+        UserSummary? user;
+        try
+        {
+            user = await AccountService.ValidateCredentialsAsync(loginModel.Username, loginModel.Password);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "[Login.HandleValidSubmit] Login failed unexpectedly");
+            errorMessage = "Something went wrong. Please try again.";
+            return;
+        }
+
         if (user is null)
         {
             errorMessage = "Invalid username or password.";

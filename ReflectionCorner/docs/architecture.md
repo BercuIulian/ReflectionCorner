@@ -13,7 +13,7 @@ ReflectionCorner/ReflectionCorner/   (web project)
 ├── Components/App.razor          # router (AuthorizeRouteView → RedirectToLogin)
 ├── Pages/_Host.cshtml            # Blazor Server host page (ServerPrerendered)
 ├── Modules/
-│   ├── Accounts/                 # sign-up, login, profile, account deletion
+│   ├── Accounts/                 # sign-up, login, profile, account deletion, AuthEndpoints (cookie sign-in/out)
 │   ├── ReviewTypes/              # user-defined review categories
 │   ├── Reviews/                  # create/edit/delete reviews, My Reviews, Latest feed
 │   └── Search/                   # search across visible reviews
@@ -24,7 +24,7 @@ ReflectionCorner/ReflectionCorner/   (web project)
 └── Infrastructure/
     ├── Data/                     # ApplicationDbContext + IEntityTypeConfiguration classes
     ├── Migrations/               # EF Core migrations (namespace ReflectionCorner.Migrations)
-    └── Auth/                     # ICurrentUser, LoginTicketStore, AuthEndpoints
+    └── Auth/                     # ICurrentUser, LoginTicketStore (no module dependencies)
 ```
 
 Each module has the same internal layout:

@@ -1,6 +1,7 @@
 ﻿@page "/manage-review-types"
 @using ReflectionCorner.Modules.ReviewTypes.Services
 @attribute [Authorize]
+@inject ILogger<ManageReviewTypes> Logger
 @inject IReviewTypeService ReviewTypeService
 @inject ICurrentUser CurrentUser
 @inject IDialogService DialogService
@@ -84,8 +85,19 @@
 
     private async Task AddReviewType()
     {
-        var userId = await CurrentUser.GetRequiredUserIdAsync();
-        var result = await ReviewTypeService.CreateAsync(userId, newReviewType);
+        ReviewTypeResult result;
+        try
+        {
+            var userId = await CurrentUser.GetRequiredUserIdAsync();
+            result = await ReviewTypeService.CreateAsync(userId, newReviewType);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "[ManageReviewTypes.AddReviewType] Creating review type failed unexpectedly");
+            Snackbar.Add("The review type could not be saved. Please try again.", Severity.Error);
+            return;
+        }
+
         if (!result.Succeeded)
         {
             Snackbar.Add(result.Error!, Severity.Warning);
@@ -107,8 +119,19 @@
         if (confirmed != true)
             return;
 
-        var userId = await CurrentUser.GetRequiredUserIdAsync();
-        var result = await ReviewTypeService.DeleteAsync(reviewType.Id, userId);
+        ReviewTypeResult result;
+        try
+        {
+            var userId = await CurrentUser.GetRequiredUserIdAsync();
+            result = await ReviewTypeService.DeleteAsync(reviewType.Id, userId);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "[ManageReviewTypes.DeleteReviewType] Deleting review type {ReviewTypeId} failed unexpectedly", reviewType.Id);
+            Snackbar.Add("The review type could not be deleted. Please try again.", Severity.Error);
+            return;
+        }
+
         if (!result.Succeeded)
         {
             Snackbar.Add(result.Error!, Severity.Warning);

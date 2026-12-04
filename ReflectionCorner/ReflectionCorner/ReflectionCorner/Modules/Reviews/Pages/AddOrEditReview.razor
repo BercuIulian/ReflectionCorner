@@ -3,6 +3,7 @@
 @using ReflectionCorner.Modules.Reviews.Services
 @using ReflectionCorner.Modules.ReviewTypes.Services
 @attribute [Authorize]
+@inject ILogger<AddOrEditReview> Logger
 @inject IReviewService ReviewService
 @inject IReviewTypeService ReviewTypeService
 @inject ICurrentUser CurrentUser
@@ -188,6 +189,11 @@
 
             Snackbar.Add(ReviewId.HasValue ? "Review updated." : "Review added.", Severity.Success);
             NavigationManager.NavigateTo("/my-reviews");
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "[AddOrEditReview.HandleValidSubmit] Saving review {ReviewId} failed unexpectedly", ReviewId);
+            errorMessage = "The review could not be saved. Please try again.";
         }
         finally
         {

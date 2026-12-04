@@ -1,11 +1,15 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using ReflectionCorner.Infrastructure.Auth;
 using ReflectionCorner.Modules.Accounts.Services;
 
-namespace ReflectionCorner.Infrastructure.Auth;
+namespace ReflectionCorner.Modules.Accounts;
 
-/// <summary>HTTP endpoints that set or clear the authentication cookie.</summary>
+/// <summary>
+/// HTTP endpoints that set or clear the authentication cookie. They live in the Accounts module
+/// because they need IAccountService; Infrastructure/Auth only provides the ticket store and ICurrentUser.
+/// </summary>
 public static class AuthEndpoints
 {
     public const string CompleteLoginPath = "/account/complete-login";
@@ -45,12 +49,15 @@ public static class AuthEndpoints
             ],
             CookieAuthenticationDefaults.AuthenticationScheme);
 
-        await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
+        await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity), CreateSignInProperties());
         logger.LogInformation("[AuthEndpoints.CompleteLogin] User {UserId} signed in", user.Id);
 
         // The Home page shows the "Logged in successfully!" snackbar when this flag is present.
         return Results.Redirect("/home?loggedIn=true");
     }
+
+    /// <summary>Persistent cookie: the session survives a browser restart until the cookie's ExpireTimeSpan.</summary>
+    internal static AuthenticationProperties CreateSignInProperties() => new() { IsPersistent = true };
 
     private static async Task<IResult> LogoutAsync(HttpContext http, ILoggerFactory loggerFactory)
     {

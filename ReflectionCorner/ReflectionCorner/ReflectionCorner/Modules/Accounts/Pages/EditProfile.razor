@@ -1,6 +1,7 @@
 ﻿@page "/edit-profile"
 @using ReflectionCorner.Modules.Accounts.Services
 @attribute [Authorize]
+@inject ILogger<EditProfile> Logger
 @inject IAccountService AccountService
 @inject ICurrentUser CurrentUser
 @inject NavigationManager NavigationManager
@@ -83,8 +84,18 @@
     private async Task HandleValidSubmit()
     {
         errorMessage = null;
-        var userId = await CurrentUser.GetRequiredUserIdAsync();
-        var result = await AccountService.UpdateProfileAsync(userId, user!);
+        AccountResult result;
+        try
+        {
+            var userId = await CurrentUser.GetRequiredUserIdAsync();
+            result = await AccountService.UpdateProfileAsync(userId, user!);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "[EditProfile.HandleValidSubmit] Profile update failed unexpectedly");
+            result = AccountResult.Failure("Your profile could not be saved. Please try again.");
+        }
+
         if (!result.Succeeded)
         {
             errorMessage = result.Error;

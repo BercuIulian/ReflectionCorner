@@ -72,7 +72,11 @@ internal sealed partial class ReviewService(
         var type = existing?.Type ?? form.Type;
         var isCreate = existing is null;
 
-        var error = await ValidateAsync(db, userId, form, type, isCreate, ct);
+        // An episode that already has a number must keep one; otherwise the "Episode N: " prefix would be lost.
+        // Legacy episodes without a parsed number stay editable as a plain title.
+        var requireEpisodeNumber = type == ReviewType.Episode && (isCreate || existing!.EpisodeNumber is not null);
+
+        var error = await ValidateAsync(db, userId, form, type, isCreate, requireEpisodeNumber, ct);
         if (error is not null)
         {
             logger.LogWarning("[ReviewService.SaveAsync] Validation failed for user {UserId}, type {Type}: {Error}", userId, type, error);
@@ -174,7 +178,7 @@ internal sealed partial class ReviewService(
     }
 
     private async Task<string?> ValidateAsync(
-        ApplicationDbContext db, int userId, ReviewFormModel form, ReviewType type, bool isCreate, CancellationToken ct)
+        ApplicationDbContext db, int userId, ReviewFormModel form, ReviewType type, bool isCreate, bool requireEpisodeNumber, CancellationToken ct)
     {
         if (type == ReviewType.None)
             return "Please select a type.";
@@ -211,14 +215,15 @@ internal sealed partial class ReviewService(
             {
                 if (form.ParentId is not int parentId)
                     return "Please select a TV show.";
-                if (form.EpisodeNumber is null)
-                    return "Please enter the episode number.";
 
                 var parentIsOwnShow = await db.Reviews.AnyAsync(
                     r => r.Id == parentId && r.UserId == userId && r.Type == ReviewType.TVShow, ct);
                 if (!parentIsOwnShow)
                     return "The selected TV show was not found.";
             }
+
+            if (requireEpisodeNumber && form.EpisodeNumber is null)
+                return "Please enter the episode number.";
 
             if (form.EpisodeNumber is < 1)
                 return "Episode number must be 1 or greater.";
