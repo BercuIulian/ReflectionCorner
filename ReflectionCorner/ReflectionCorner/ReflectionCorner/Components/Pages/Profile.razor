@@ -1,9 +1,10 @@
 ﻿@page "/profile"
 @using ReflectionCorner.Areas.Identity
 @using System.Security.Claims
-@using ReflectionCorner.Data
+@using ReflectionCorner.Infrastructure.Data
 @attribute [Authorize]
 @inject AuthenticationStateProvider AuthenticationStateProvider
+@inject ICurrentUser CurrentUser
 @inject ApplicationDbContext Context
 @inject NavigationManager NavigationManager
 
@@ -48,13 +49,10 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
-
-        if (user.Identity?.IsAuthenticated == true)
+        var currentUserIdOrNull = await CurrentUser.GetUserIdAsync();
+        if (currentUserIdOrNull is int userId)
         {
-            username = user.Identity.Name;
-            var userId = int.Parse(user.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "0");
+            username = await CurrentUser.GetUsernameAsync() ?? "";
             currentUser = await Context.Users.FindAsync(userId);
             email = currentUser?.Email ?? "";
         }

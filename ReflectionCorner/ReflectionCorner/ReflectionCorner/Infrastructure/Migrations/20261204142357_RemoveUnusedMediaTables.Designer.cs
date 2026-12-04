@@ -5,15 +5,15 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
-using ReflectionCorner.Data;
+using ReflectionCorner.Infrastructure.Data;
 
 #nullable disable
 
 namespace ReflectionCorner.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250602201931_AddCustomReviewTypes")]
-    partial class AddCustomReviewTypes
+    [Migration("20261204142357_RemoveUnusedMediaTables")]
+    partial class RemoveUnusedMediaTables
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -61,83 +61,6 @@ namespace ReflectionCorner.Migrations
                     b.ToTable("CustomReviewTypes");
                 });
 
-            modelBuilder.Entity("ReflectionCorner.Models.Episode", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Content")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<bool>("IsPublic")
-                        .HasColumnType("boolean");
-
-                    b.Property<int>("Rating")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("TVShowId")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("TVShowId");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("Episodes");
-                });
-
-            modelBuilder.Entity("ReflectionCorner.Models.Movie", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Content")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<bool>("IsPublic")
-                        .HasColumnType("boolean");
-
-                    b.Property<int>("Rating")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("Movies");
-                });
-
             modelBuilder.Entity("ReflectionCorner.Models.Review", b =>
                 {
                     b.Property<int>("Id")
@@ -179,40 +102,17 @@ namespace ReflectionCorner.Migrations
 
                     b.HasIndex("CustomReviewTypeId");
 
+                    b.HasIndex("IsPublic");
+
                     b.HasIndex("ParentId");
+
+                    b.HasIndex("Title");
+
+                    b.HasIndex("Type");
 
                     b.HasIndex("UserId");
 
                     b.ToTable("Reviews");
-                });
-
-            modelBuilder.Entity("ReflectionCorner.Models.TVShow", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<bool>("IsPublic")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("TVShows");
                 });
 
             modelBuilder.Entity("ReflectionCorner.Models.User", b =>
@@ -277,36 +177,6 @@ namespace ReflectionCorner.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("ReflectionCorner.Models.Episode", b =>
-                {
-                    b.HasOne("ReflectionCorner.Models.TVShow", "TVShow")
-                        .WithMany("Episodes")
-                        .HasForeignKey("TVShowId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("ReflectionCorner.Models.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("TVShow");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("ReflectionCorner.Models.Movie", b =>
-                {
-                    b.HasOne("ReflectionCorner.Models.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("ReflectionCorner.Models.Review", b =>
                 {
                     b.HasOne("ReflectionCorner.Models.CustomReviewType", "CustomReviewType")
@@ -329,22 +199,6 @@ namespace ReflectionCorner.Migrations
                     b.Navigation("ParentReview");
 
                     b.Navigation("User");
-                });
-
-            modelBuilder.Entity("ReflectionCorner.Models.TVShow", b =>
-                {
-                    b.HasOne("ReflectionCorner.Models.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("ReflectionCorner.Models.TVShow", b =>
-                {
-                    b.Navigation("Episodes");
                 });
 #pragma warning restore 612, 618
         }

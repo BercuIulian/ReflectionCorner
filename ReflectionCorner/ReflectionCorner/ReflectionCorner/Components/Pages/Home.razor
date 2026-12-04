@@ -1,6 +1,6 @@
 ﻿@page "/home"
 @attribute [Authorize]
-@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject ICurrentUser CurrentUser
 @inject NavigationManager NavigationManager
 
 <div class="home-page">
@@ -23,12 +23,10 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
-
-        if (user.Identity.IsAuthenticated)
+        var currentUsername = await CurrentUser.GetUsernameAsync();
+        if (currentUsername is not null)
         {
-            username = user.Identity.Name;
+            username = currentUsername;
         }
         else
         {

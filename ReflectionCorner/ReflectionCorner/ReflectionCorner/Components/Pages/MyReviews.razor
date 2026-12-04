@@ -1,10 +1,10 @@
 ﻿@page "/my-reviews"
 @using ReflectionCorner.Models
-@using ReflectionCorner.Data
+@using ReflectionCorner.Infrastructure.Data
 @using Microsoft.EntityFrameworkCore
 @using System.Security.Claims
 @inject ApplicationDbContext Context
-@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject ICurrentUser CurrentUser
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JSRuntime
 
@@ -60,12 +60,9 @@
 
     private async Task LoadReviews()
     {
-        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
-
-        if (user.Identity.IsAuthenticated)
+        var currentUserIdOrNull = await CurrentUser.GetUserIdAsync();
+        if (currentUserIdOrNull is int userId)
         {
-            int userId = int.Parse(user.FindFirst(ClaimTypes.NameIdentifier).Value);
             reviews = await Context.Reviews
                 .Include(r => r.CustomReviewType)
                 .Where(r => r.UserId == userId)

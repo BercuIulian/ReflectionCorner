@@ -1,4 +1,4 @@
-using ReflectionCorner.Data;
+using ReflectionCorner.Infrastructure.Data;
 using ReflectionCorner.Models;
 
 namespace ReflectionCorner.Tests.TestSupport;

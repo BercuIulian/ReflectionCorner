@@ -2,18 +2,21 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
-using ReflectionCorner.Data;
+using ReflectionCorner.Infrastructure.Data;
 
 #nullable disable
 
 namespace ReflectionCorner.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    partial class ApplicationDbContextModelSnapshot : ModelSnapshot
+    [Migration("20250427152914_InitialPostgreSQL")]
+    partial class InitialPostgreSQL
     {
-        protected override void BuildModel(ModelBuilder modelBuilder)
+        /// <inheritdoc />
+        protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -21,42 +24,6 @@ namespace ReflectionCorner.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
-
-            modelBuilder.Entity("ReflectionCorner.Models.CustomReviewType", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<bool>("IsDefault")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.Property<int?>("UserId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("CustomReviewTypes");
-                });
 
             modelBuilder.Entity("ReflectionCorner.Models.Episode", b =>
                 {
@@ -149,9 +116,6 @@ namespace ReflectionCorner.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int?>("CustomReviewTypeId")
-                        .HasColumnType("integer");
-
                     b.Property<bool>("IsPublic")
                         .HasColumnType("boolean");
 
@@ -174,15 +138,7 @@ namespace ReflectionCorner.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CustomReviewTypeId");
-
-                    b.HasIndex("IsPublic");
-
                     b.HasIndex("ParentId");
-
-                    b.HasIndex("Title");
-
-                    b.HasIndex("Type");
 
                     b.HasIndex("UserId");
 
@@ -270,16 +226,6 @@ namespace ReflectionCorner.Migrations
                     b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("ReflectionCorner.Models.CustomReviewType", b =>
-                {
-                    b.HasOne("ReflectionCorner.Models.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade);
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("ReflectionCorner.Models.Episode", b =>
                 {
                     b.HasOne("ReflectionCorner.Models.TVShow", "TVShow")
@@ -312,11 +258,6 @@ namespace ReflectionCorner.Migrations
 
             modelBuilder.Entity("ReflectionCorner.Models.Review", b =>
                 {
-                    b.HasOne("ReflectionCorner.Models.CustomReviewType", "CustomReviewType")
-                        .WithMany()
-                        .HasForeignKey("CustomReviewTypeId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("ReflectionCorner.Models.Review", "ParentReview")
                         .WithMany()
                         .HasForeignKey("ParentId");
@@ -326,8 +267,6 @@ namespace ReflectionCorner.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("CustomReviewType");
 
                     b.Navigation("ParentReview");
 

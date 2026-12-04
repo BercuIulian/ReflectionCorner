@@ -1,12 +1,12 @@
 ﻿@page "/add-review"
 @page "/edit-review/{ReviewId:int}"
 @using ReflectionCorner.Models
-@using ReflectionCorner.Data
+@using ReflectionCorner.Infrastructure.Data
 @using Microsoft.EntityFrameworkCore
 @using System.Security.Claims
 @inject ApplicationDbContext Context
 @inject NavigationManager NavigationManager
-@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject ICurrentUser CurrentUser
 
 <h3 class="section-title">@((ReviewId.HasValue ? "Edit" : "Add") + " Review")</h3>
 
@@ -132,16 +132,14 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
-
-        if (!user.Identity?.IsAuthenticated ?? true)
+        var currentUserIdOrNull = await CurrentUser.GetUserIdAsync();
+        if (currentUserIdOrNull is null)
         {
             NavigationManager.NavigateTo("/login");
             return;
         }
 
-        int userId = int.Parse(user.FindFirst(ClaimTypes.NameIdentifier).Value);
+        int userId = currentUserIdOrNull.Value;
 
         // Load custom review types for this user
         customReviewTypes = await Context.CustomReviewTypes

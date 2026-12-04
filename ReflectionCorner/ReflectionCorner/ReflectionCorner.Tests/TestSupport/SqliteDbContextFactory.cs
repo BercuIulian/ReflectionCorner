@@ -1,6 +1,6 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using ReflectionCorner.Data;
+using ReflectionCorner.Infrastructure.Data;
 
 namespace ReflectionCorner.Tests.TestSupport;
 

@@ -1,11 +1,12 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.EntityFrameworkCore;
-using ReflectionCorner.Data;
+using ReflectionCorner.Infrastructure.Data;
 using Microsoft.AspNetCore.Components.Authorization;
 using ReflectionCorner.Areas.Identity;
 using MudBlazor.Services;
 using ReflectionCorner.Services;
+using ReflectionCorner.Infrastructure.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,18 +25,27 @@ if (string.IsNullOrWhiteSpace(connectionString) || connectionString.TrimEnd(';')
         "or the ConnectionStrings__DefaultConnection environment variable.");
 }
 
-// Add DbContext
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
+// Services create one short-lived context per operation through the factory, so a
+// failed SaveChanges never leaks into the rest of the Blazor circuit.
+builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
     options.UseNpgsql(connectionString));
+
+// TRANSITIONAL: remove in Task 19 once no page injects ApplicationDbContext directly.
+builder.Services.AddScoped(sp =>
+    sp.GetRequiredService<IDbContextFactory<ApplicationDbContext>>().CreateDbContext());
 
 // Add AuthenticationStateProvider
 builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthenticationStateProvider>();
+
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 
 builder.Services.AddScoped<SearchService>();
 
 builder.Services.AddMudServices();
 
 var app = builder.Build();
+
+app.Logger.LogInformation("[Program] Database provider configured {Provider}", "Npgsql");
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

@@ -5,15 +5,15 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
-using ReflectionCorner.Data;
+using ReflectionCorner.Infrastructure.Data;
 
 #nullable disable
 
 namespace ReflectionCorner.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250623084627_SyncModelWithSnapshot")]
-    partial class SyncModelWithSnapshot
+    [Migration("20250602201931_AddCustomReviewTypes")]
+    partial class AddCustomReviewTypes
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -179,13 +179,7 @@ namespace ReflectionCorner.Migrations
 
                     b.HasIndex("CustomReviewTypeId");
 
-                    b.HasIndex("IsPublic");
-
                     b.HasIndex("ParentId");
-
-                    b.HasIndex("Title");
-
-                    b.HasIndex("Type");
 
                     b.HasIndex("UserId");
 

@@ -3,7 +3,7 @@
 @using ReflectionCorner.Services
 @using System.Security.Claims
 @inject SearchService SearchService
-@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject ICurrentUser CurrentUser
 @inject NavigationManager NavigationManager
 
 <div class="container mt-5">
@@ -104,16 +104,14 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
-
-        if (!user.Identity?.IsAuthenticated ?? true)
+        var currentUserIdOrNull = await CurrentUser.GetUserIdAsync();
+        if (currentUserIdOrNull is null)
         {
             NavigationManager.NavigateTo("/login");
             return;
         }
 
-        currentUserId = int.Parse(user.FindFirst(ClaimTypes.NameIdentifier).Value);
+        currentUserId = currentUserIdOrNull.Value;
     }
 
     private async Task HandleSearch()

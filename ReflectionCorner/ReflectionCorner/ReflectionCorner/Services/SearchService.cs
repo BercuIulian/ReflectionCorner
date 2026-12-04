@@ -1,5 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using ReflectionCorner.Data;
+using ReflectionCorner.Infrastructure.Data;
 using ReflectionCorner.Models;
 using System.Collections.Generic;
 using System.Linq;

@@ -1,10 +1,10 @@
 ﻿@page "/manage-review-types"
 @using ReflectionCorner.Models
-@using ReflectionCorner.Data
+@using ReflectionCorner.Infrastructure.Data
 @using Microsoft.EntityFrameworkCore
 @using System.Security.Claims
 @inject ApplicationDbContext Context
-@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject ICurrentUser CurrentUser
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JSRuntime
 
@@ -69,12 +69,9 @@
 
     private async Task LoadCustomReviewTypes()
     {
-        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
-
-        if (user.Identity.IsAuthenticated)
+        var currentUserIdOrNull = await CurrentUser.GetUserIdAsync();
+        if (currentUserIdOrNull is int userId)
         {
-            int userId = int.Parse(user.FindFirst(ClaimTypes.NameIdentifier).Value);
             customReviewTypes = await Context.CustomReviewTypes
                 .Where(rt => rt.UserId == userId)
                 .OrderBy(rt => rt.Name)
@@ -102,9 +99,7 @@
     {
         try
         {
-            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-            var user = authState.User;
-            int userId = int.Parse(user.FindFirst(ClaimTypes.NameIdentifier).Value);
+            int userId = await CurrentUser.GetRequiredUserIdAsync();
 
             newReviewType.UserId = userId;
             newReviewType.IsDefault = false;
