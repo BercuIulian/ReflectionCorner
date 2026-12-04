@@ -81,3 +81,12 @@ artifacts/
 *.[Cc]ache
 # but keep track of directories ending in .cache
 !*.[Cc]ache/
+
+# AI tooling (Claude Code / AI Factory) - local only
+.claude/
+.ai-factory/
+.ai-factory.json
+.mcp.json
+skills-lock.json
+AGENTS.md
+CLAUDE.md

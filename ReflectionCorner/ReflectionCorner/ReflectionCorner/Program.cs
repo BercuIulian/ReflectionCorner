@@ -13,9 +13,20 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorPages();
 builder.Services.AddServerSideBlazor();
 
+// Connection string comes from User Secrets (Development) or environment variables
+// (ConnectionStrings__DefaultConnection); appsettings.json only holds a placeholder.
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(connectionString) || connectionString.TrimEnd(';').EndsWith("Password=", StringComparison.OrdinalIgnoreCase))
+{
+    throw new InvalidOperationException(
+        "[Program] Missing ConnectionStrings:DefaultConnection. Set it with " +
+        "'dotnet user-secrets set \"ConnectionStrings:DefaultConnection\" \"<connection string>\"' " +
+        "or the ConnectionStrings__DefaultConnection environment variable.");
+}
+
 // Add DbContext
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(connectionString));
 
 // Add AuthenticationStateProvider
 builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthenticationStateProvider>();
