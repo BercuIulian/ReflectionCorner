@@ -1,6 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
-namespace ReflectionCorner.Models
+namespace ReflectionCorner.Modules.Search.Models
 {
     public class SearchCriteria
     {

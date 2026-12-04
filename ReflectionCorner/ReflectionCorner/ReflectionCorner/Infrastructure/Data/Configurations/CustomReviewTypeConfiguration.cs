@@ -1,7 +1,6 @@
 using ReflectionCorner.Modules.ReviewTypes.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using ReflectionCorner.Models;
 
 namespace ReflectionCorner.Infrastructure.Data.Configurations;
 

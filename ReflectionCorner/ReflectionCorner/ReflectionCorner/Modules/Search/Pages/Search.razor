@@ -1,10 +1,10 @@
 ﻿@page "/search"
-@using ReflectionCorner.Models
-@using ReflectionCorner.Services
-@using System.Security.Claims
-@inject SearchService SearchService
+@using ReflectionCorner.Modules.Search.Models
+@using ReflectionCorner.Modules.Search.Services
+@attribute [Authorize]
+@inject ISearchService SearchService
 @inject ICurrentUser CurrentUser
-@inject NavigationManager NavigationManager
+@inject ILogger<Search> Logger
 
 <div class="container mt-5">
     <h3 class="page-title">Search Reviews</h3>
@@ -13,6 +13,11 @@
     <div class="card shadow-sm">
         <div class="card-body p-4">
             <h4 class="card-title mb-3">Search Criteria</h4>
+
+            @if (!string.IsNullOrEmpty(validationMessage))
+            {
+                <div class="alert alert-warning">@validationMessage</div>
+            }
 
             <EditForm Model="@searchCriteria" OnValidSubmit="HandleSearch">
                 <DataAnnotationsValidator />
@@ -100,46 +105,32 @@
     private List<SearchResult> searchResults = new List<SearchResult>();
     private bool hasSearched = false;
     private bool isSearching = false;
-    private int currentUserId;
-
-    protected override async Task OnInitializedAsync()
-    {
-        var currentUserIdOrNull = await CurrentUser.GetUserIdAsync();
-        if (currentUserIdOrNull is null)
-        {
-            NavigationManager.NavigateTo("/login");
-            return;
-        }
-
-        currentUserId = currentUserIdOrNull.Value;
-    }
+    private string? validationMessage;
 
     private async Task HandleSearch()
     {
+        validationMessage = null;
         if (!searchCriteria.HasCriteria)
         {
+            validationMessage = "Enter at least one search criterion.";
             return;
         }
 
         isSearching = true;
-        StateHasChanged();
-
         try
         {
+            var currentUserId = await CurrentUser.GetRequiredUserIdAsync();
             searchResults = await SearchService.SearchReviewsAsync(searchCriteria, currentUserId);
-            hasSearched = true;
         }
         catch (Exception ex)
         {
-            // Handle error - you might want to show a toast or alert
-            Console.WriteLine($"Search error: {ex.Message}");
+            Logger.LogError(ex, "[Search.HandleSearch] Search failed");
             searchResults = new List<SearchResult>();
-            hasSearched = true;
         }
         finally
         {
+            hasSearched = true;
             isSearching = false;
-            StateHasChanged();
         }
     }
 
@@ -148,6 +139,6 @@
         searchCriteria = new SearchCriteria();
         searchResults = new List<SearchResult>();
         hasSearched = false;
-        StateHasChanged();
+        validationMessage = null;
     }
 }

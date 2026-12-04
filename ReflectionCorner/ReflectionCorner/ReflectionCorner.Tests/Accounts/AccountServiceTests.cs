@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using ReflectionCorner.Modules.Accounts.Models;
 using ReflectionCorner.Modules.Accounts.Services;
-using ReflectionCorner.Models;
 using ReflectionCorner.Tests.TestSupport;
 
 namespace ReflectionCorner.Tests.Accounts;

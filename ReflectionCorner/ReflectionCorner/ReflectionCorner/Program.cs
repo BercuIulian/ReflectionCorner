@@ -6,7 +6,7 @@ using ReflectionCorner.Infrastructure.Data;
 using ReflectionCorner.Modules.Accounts;
 using ReflectionCorner.Modules.Reviews;
 using ReflectionCorner.Modules.ReviewTypes;
-using ReflectionCorner.Services;
+using ReflectionCorner.Modules.Search;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -58,8 +58,7 @@ builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddAccountsModule();
 builder.Services.AddReviewTypesModule();
 builder.Services.AddReviewsModule();
-
-builder.Services.AddScoped<SearchService>();
+builder.Services.AddSearchModule();
 
 builder.Services.AddMudServices();
 

@@ -1,7 +1,6 @@
 using ReflectionCorner.Modules.Reviews.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
-using ReflectionCorner.Models;
 using ReflectionCorner.Modules.ReviewTypes.Models;
 using ReflectionCorner.Modules.ReviewTypes.Services;
 using ReflectionCorner.Tests.TestSupport;
