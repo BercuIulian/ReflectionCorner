@@ -30,10 +30,6 @@ if (string.IsNullOrWhiteSpace(connectionString) || connectionString.TrimEnd(';')
 builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
     options.UseNpgsql(connectionString));
 
-// TRANSITIONAL: remove in Task 19 once no page injects ApplicationDbContext directly.
-builder.Services.AddScoped(sp =>
-    sp.GetRequiredService<IDbContextFactory<ApplicationDbContext>>().CreateDbContext());
-
 // Authentication: a cookie set by /account/complete-login. Blazor's built-in server
 // AuthenticationStateProvider exposes the cookie principal to components.
 builder.Services
