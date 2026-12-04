@@ -1,4 +1,5 @@
-﻿using System;
+using ReflectionCorner.Modules.Reviews.Models;
+using System;
 
 namespace ReflectionCorner.Models
 {

@@ -1,16 +1,15 @@
 ﻿@page "/add-review"
 @page "/edit-review/{ReviewId:int}"
-@using ReflectionCorner.Models
-@using ReflectionCorner.Infrastructure.Data
-@using Microsoft.EntityFrameworkCore
-@using System.Security.Claims
-@inject ApplicationDbContext Context
-@inject NavigationManager NavigationManager
+@using ReflectionCorner.Modules.Reviews.Services
+@using ReflectionCorner.Modules.ReviewTypes.Services
+@attribute [Authorize]
+@inject IReviewService ReviewService
+@inject IReviewTypeService ReviewTypeService
 @inject ICurrentUser CurrentUser
+@inject NavigationManager NavigationManager
+@inject ISnackbar Snackbar
 
 <h3 class="section-title">@((ReviewId.HasValue ? "Edit" : "Add") + " Review")</h3>
-
-
 
 <div class="review-form-container">
     <EditForm Model="@review" OnValidSubmit="HandleValidSubmit">
@@ -21,7 +20,10 @@
         {
             <div class="form-group mb-3">
                 <label for="type" class="form-label">Type</label>
-                <InputSelect id="type" @bind-Value="review.Type" class="form-control" @onchange="OnTypeChanged">
+                <InputSelect id="type" class="form-control"
+                             Value="review.Type"
+                             ValueChanged="(ReviewType type) => OnTypeChanged(type)"
+                             ValueExpression="() => review.Type">
                     <option value="@ReviewType.None">Select a type</option>
                     <option value="@ReviewType.Movie">Movie</option>
                     <option value="@ReviewType.TVShow">TV Show</option>
@@ -45,7 +47,7 @@
             }
         }
 
-        @if (review.Type == ReviewType.Movie || review.Type == ReviewType.Custom || (ReviewId.HasValue && review.Type != ReviewType.TVShow))
+        @if (review.Type == ReviewType.Movie || review.Type == ReviewType.Custom)
         {
             <div class="form-group mb-3">
                 <label for="title" class="form-label">Title</label>
@@ -69,18 +71,21 @@
                 <InputText id="tvShowName" @bind-Value="review.Title" class="form-control" />
             </div>
         }
-        else if (review.Type == ReviewType.Episode && !ReviewId.HasValue)
+        else if (review.Type == ReviewType.Episode)
         {
-            <div class="form-group mb-3">
-                <label for="tvShowSelect" class="form-label">TV Show</label>
-                <InputSelect id="tvShowSelect" @bind-Value="review.ParentId" class="form-control">
-                    <option value="">Select a TV Show</option>
-                    @foreach (var tvShow in tvShows)
-                    {
-                        <option value="@tvShow.Id">@tvShow.Title</option>
-                    }
-                </InputSelect>
-            </div>
+            @if (!ReviewId.HasValue)
+            {
+                <div class="form-group mb-3">
+                    <label for="tvShowSelect" class="form-label">TV Show</label>
+                    <InputSelect id="tvShowSelect" @bind-Value="review.ParentId" class="form-control">
+                        <option value="">Select a TV Show</option>
+                        @foreach (var tvShow in tvShows)
+                        {
+                            <option value="@tvShow.Id">@tvShow.Title</option>
+                        }
+                    </InputSelect>
+                </div>
+            }
 
             <div class="form-group mb-3">
                 <label for="episodeName" class="form-label">Episode Name</label>
@@ -89,7 +94,7 @@
 
             <div class="form-group mb-3">
                 <label for="episodeNumber" class="form-label">Episode Number</label>
-                <InputNumber id="episodeNumber" @bind-Value="episodeNumber" class="form-control" />
+                <InputNumber id="episodeNumber" @bind-Value="review.EpisodeNumber" class="form-control" />
             </div>
 
             <div class="form-group mb-3">
@@ -103,6 +108,11 @@
             </div>
         }
 
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="alert alert-danger mb-3">@errorMessage</div>
+        }
+
         @if (review.Type != ReviewType.None)
         {
             <div class="form-group form-check mb-4">
@@ -111,124 +121,79 @@
             </div>
 
             <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="submit" class="btn btn-primary" disabled="@isSaving">Save</button>
                 <button type="button" class="btn btn-secondary" @onclick="Cancel">Cancel</button>
             </div>
         }
     </EditForm>
 </div>
 
-
-
-
 @code {
     [Parameter]
     public int? ReviewId { get; set; }
 
-    private Review review = new() { Type = ReviewType.None };
-    private List<Review> tvShows = new();
-    private List<CustomReviewType> customReviewTypes = new();
-    private int? episodeNumber;
+    private ReviewFormModel review = new();
+    private IReadOnlyList<ReviewTypeDto> customReviewTypes = [];
+    private IReadOnlyList<TvShowOption> tvShows = [];
+    private string? errorMessage;
+    private bool isSaving;
 
     protected override async Task OnInitializedAsync()
     {
-        var currentUserIdOrNull = await CurrentUser.GetUserIdAsync();
-        if (currentUserIdOrNull is null)
-        {
-            NavigationManager.NavigateTo("/login");
-            return;
-        }
-
-        int userId = currentUserIdOrNull.Value;
-
-        // Load custom review types for this user
-        customReviewTypes = await Context.CustomReviewTypes
-            .Where(rt => rt.UserId == userId)
-            .OrderBy(rt => rt.Name)
-            .ToListAsync();
+        var userId = await CurrentUser.GetRequiredUserIdAsync();
 
         if (ReviewId.HasValue)
         {
-            review = await Context.Reviews
-                .Include(r => r.CustomReviewType)
-                .FirstOrDefaultAsync(r => r.Id == ReviewId.Value);
-
-            if (review == null)
+            var existing = await ReviewService.GetForEditAsync(ReviewId.Value, userId);
+            if (existing is null)
             {
+                // Missing or owned by someone else: same redirect as a missing review.
                 NavigationManager.NavigateTo("/my-reviews");
                 return;
             }
-
-            if (review.Type == ReviewType.Episode)
-            {
-                var episodeParts = review.Title.Split(':');
-                if (episodeParts.Length > 1)
-                {
-                    episodeNumber = int.TryParse(episodeParts[0].Replace("Episode", "").Trim(), out var num) ? num : null;
-                }
-            }
-        }
-        else
-        {
-            review.UserId = userId;
+            review = existing;
+            return;
         }
 
-        tvShows = await Context.Reviews
-            .Where(r => r.Type == ReviewType.TVShow && r.UserId == userId)
-            .ToListAsync();
+        customReviewTypes = await ReviewTypeService.GetMineAsync(userId);
+        tvShows = await ReviewService.GetMyTvShowsAsync(userId);
     }
 
-    private async Task OnTypeChanged(ChangeEventArgs e)
+    private void OnTypeChanged(ReviewType type)
     {
-        if (Enum.TryParse<ReviewType>(e.Value?.ToString(), out var selectedType))
+        review.Type = type;
+        errorMessage = null;
+        if (type != ReviewType.Custom)
+            review.CustomReviewTypeId = null;
+        if (type != ReviewType.Episode)
         {
-            review.Type = selectedType;
-            if (selectedType != ReviewType.Custom)
-            {
-                review.CustomReviewTypeId = null;
-            }
+            review.ParentId = null;
+            review.EpisodeNumber = null;
         }
     }
 
     private async Task HandleValidSubmit()
     {
-        if (!IsValid()) return;
-
-        if (review.Type == ReviewType.Episode && !ReviewId.HasValue)
+        errorMessage = null;
+        isSaving = true;
+        try
         {
-            review.Title = $"Episode {episodeNumber}: {review.Title}";
-        }
+            var userId = await CurrentUser.GetRequiredUserIdAsync();
+            var result = await ReviewService.SaveAsync(userId, review);
+            if (!result.Succeeded)
+            {
+                errorMessage = result.Error;
+                return;
+            }
 
-        if (ReviewId.HasValue)
-        {
-            Context.Reviews.Update(review);
+            Snackbar.Add(ReviewId.HasValue ? "Review updated." : "Review added.", Severity.Success);
+            NavigationManager.NavigateTo("/my-reviews");
         }
-        else
+        finally
         {
-            Context.Reviews.Add(review);
+            isSaving = false;
         }
-
-        await Context.SaveChangesAsync();
-        NavigationManager.NavigateTo("/my-reviews");
     }
 
-    private bool IsValid()
-    {
-        if (string.IsNullOrWhiteSpace(review.Title)) return false;
-
-        if (review.Type == ReviewType.Custom && !review.CustomReviewTypeId.HasValue) return false;
-
-        if ((review.Type == ReviewType.Movie || review.Type == ReviewType.Episode || review.Type == ReviewType.Custom) &&
-            (string.IsNullOrWhiteSpace(review.Content) || !review.Rating.HasValue)) return false;
-
-        if (review.Type == ReviewType.Episode && !ReviewId.HasValue &&
-            (!review.ParentId.HasValue || !episodeNumber.HasValue)) return false;
-
-        return true;
-    }
-
-    private void Cancel()
-    {
-        NavigationManager.NavigateTo("/my-reviews");
-    }
+    private void Cancel() => NavigationManager.NavigateTo("/my-reviews");
 }

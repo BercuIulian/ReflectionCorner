@@ -4,6 +4,7 @@ using MudBlazor.Services;
 using ReflectionCorner.Infrastructure.Auth;
 using ReflectionCorner.Infrastructure.Data;
 using ReflectionCorner.Modules.Accounts;
+using ReflectionCorner.Modules.Reviews;
 using ReflectionCorner.Modules.ReviewTypes;
 using ReflectionCorner.Services;
 
@@ -56,6 +57,7 @@ builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 // Feature modules
 builder.Services.AddAccountsModule();
 builder.Services.AddReviewTypesModule();
+builder.Services.AddReviewsModule();
 
 builder.Services.AddScoped<SearchService>();
 

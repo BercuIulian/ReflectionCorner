@@ -1,10 +1,10 @@
-﻿using System;
+using System;
 using ReflectionCorner.Modules.ReviewTypes.Models;
 using ReflectionCorner.Modules.Accounts.Models;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace ReflectionCorner.Models
+namespace ReflectionCorner.Modules.Reviews.Models
 {
     public class Review
     {
@@ -16,7 +16,7 @@ namespace ReflectionCorner.Models
 
         [Required]
         [StringLength(100)]
-        public string Title { get; set; }
+        public string Title { get; set; } = "";
 
         public string? Content { get; set; }
 
@@ -34,14 +34,17 @@ namespace ReflectionCorner.Models
 
         public int? ParentId { get; set; }
 
+        /// <summary>Episode number for Type == Episode (the title keeps the "Episode N: Name" format).</summary>
+        public int? EpisodeNumber { get; set; }
+
         [ForeignKey("UserId")]
-        public User User { get; set; }
+        public User? User { get; set; }
 
         [ForeignKey("ParentId")]
-        public Review ParentReview { get; set; }
+        public Review? ParentReview { get; set; }
 
         [ForeignKey("CustomReviewTypeId")]
-        public CustomReviewType CustomReviewType { get; set; }
+        public CustomReviewType? CustomReviewType { get; set; }
     }
 
     public enum ReviewType
