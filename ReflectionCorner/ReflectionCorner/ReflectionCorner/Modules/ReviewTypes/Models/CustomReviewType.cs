@@ -1,8 +1,8 @@
-﻿using System;
+using System;
 using ReflectionCorner.Modules.Accounts.Models;
 using System.ComponentModel.DataAnnotations;
 
-namespace ReflectionCorner.Models
+namespace ReflectionCorner.Modules.ReviewTypes.Models
 {
     public class CustomReviewType
     {
@@ -10,10 +10,10 @@ namespace ReflectionCorner.Models
 
         [Required]
         [StringLength(50)]
-        public string Name { get; set; }
+        public string Name { get; set; } = "";
 
         [StringLength(200)]
-        public string Description { get; set; }
+        public string? Description { get; set; }
 
         public bool IsDefault { get; set; } = false; // True for Movie, TVShow, Episode
 
@@ -21,6 +21,6 @@ namespace ReflectionCorner.Models
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        public virtual User User { get; set; }
+        public virtual User? User { get; set; }
     }
 }

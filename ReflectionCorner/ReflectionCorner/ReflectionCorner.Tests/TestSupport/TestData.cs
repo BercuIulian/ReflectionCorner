@@ -1,3 +1,4 @@
+using ReflectionCorner.Modules.ReviewTypes.Models;
 using ReflectionCorner.Modules.Accounts.Models;
 using ReflectionCorner.Infrastructure.Data;
 using ReflectionCorner.Models;
@@ -52,7 +53,7 @@ public static class TestData
 
     public static CustomReviewType AddReviewType(ApplicationDbContext db, int userId, string name, string? description = "desc")
     {
-        var type = new CustomReviewType { UserId = userId, Name = name, Description = description! };
+        var type = new CustomReviewType { UserId = userId, Name = name, Description = description };
         db.CustomReviewTypes.Add(type);
         db.SaveChanges();
         return type;

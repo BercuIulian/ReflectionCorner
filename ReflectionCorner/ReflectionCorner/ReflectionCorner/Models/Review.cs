@@ -1,4 +1,5 @@
 ﻿using System;
+using ReflectionCorner.Modules.ReviewTypes.Models;
 using ReflectionCorner.Modules.Accounts.Models;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
