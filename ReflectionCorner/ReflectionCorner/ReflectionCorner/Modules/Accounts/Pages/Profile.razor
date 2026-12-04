@@ -1,0 +1,56 @@
+﻿@page "/profile"
+@using ReflectionCorner.Modules.Accounts.Components
+@using ReflectionCorner.Modules.Accounts.Services
+@attribute [Authorize]
+@inject IAccountService AccountService
+@inject ICurrentUser CurrentUser
+@inject IDialogService DialogService
+@inject NavigationManager NavigationManager
+
+
+<div class="home-page">
+    <div class="profile-container">
+        <h2 class="profile-title">Your Profile</h2>
+
+        <div class="profile-card">
+            <h5 class="mb-3">@($"{profile?.FirstName ?? ""} {profile?.LastName ?? ""}")</h5>
+            <p class="profile-field"><span class="profile-label">Username:</span> @profile?.Username</p>
+            <p class="profile-field"><span class="profile-label">Email:</span> @profile?.Email</p>
+            <p class="profile-field"><span class="profile-label">Contact:</span> @(profile?.Contact ?? "Not provided")</p>
+            <p class="profile-field"><span class="profile-label">Profile Status:</span> @(profile?.IsPublic == true ? "Public" : "Private")</p>
+
+            <div class="profile-actions">
+                <button class="btn btn-primary" @onclick="NavigateToEditProfile">Edit Profile</button>
+                <button class="btn btn-danger-red" @onclick="ShowDeleteDialogAsync">Delete Profile</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+@code {
+    private ProfileDto? profile;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (await CurrentUser.GetUserIdAsync() is int userId)
+        {
+            profile = await AccountService.GetProfileAsync(userId);
+        }
+    }
+
+    private void NavigateToEditProfile() => NavigationManager.NavigateTo("/edit-profile");
+
+    private async Task ShowDeleteDialogAsync()
+    {
+        var options = new DialogOptions { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true };
+        var dialog = await DialogService.ShowAsync<DeleteAccountDialog>("Delete Profile", options);
+        var result = await dialog.Result;
+        if (result is null || result.Canceled)
+            return;
+
+        // The account is gone; clear the auth cookie through an HTTP request.
+        NavigationManager.NavigateTo(AuthEndpoints.LogoutAfterDeletePath, forceLoad: true);
+    }
+}

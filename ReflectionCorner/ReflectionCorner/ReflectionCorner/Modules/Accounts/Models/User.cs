@@ -1,7 +1,7 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
 
-namespace ReflectionCorner.Models
+namespace ReflectionCorner.Modules.Accounts.Models
 {
     public class User
     {

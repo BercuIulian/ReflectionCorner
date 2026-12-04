@@ -1,0 +1,78 @@
+@using ReflectionCorner.Modules.Accounts.Services
+@inject IAccountService AccountService
+@inject ICurrentUser CurrentUser
+
+<MudDialog>
+    <TitleContent>Delete Profile</TitleContent>
+    <DialogContent>
+        @if (!passwordVerified)
+        {
+            <MudTextField @bind-Value="password"
+                          Label="Enter your password to confirm:"
+                          InputType="InputType.Password"
+                          Variant="Variant.Outlined"
+                          Immediate="true"
+                          FullWidth="true" />
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <MudAlert Severity="Severity.Error" Dense="true" Class="mt-2">@errorMessage</MudAlert>
+            }
+        }
+        else
+        {
+            <MudText>This action will permanently delete your account and all associated data.</MudText>
+            <MudText Class="mt-2">Press <b>Confirm</b> to proceed or <b>Cancel</b> to abort.</MudText>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Cancel</MudButton>
+        @if (!passwordVerified)
+        {
+            <MudButton Color="Color.Primary" Variant="Variant.Filled" Disabled="busy" OnClick="VerifyAsync">Verify</MudButton>
+        }
+        else
+        {
+            <MudButton Color="Color.Error" Variant="Variant.Filled" Disabled="busy" OnClick="ConfirmAsync">Confirm</MudButton>
+        }
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    private string password = "";
+    private bool passwordVerified;
+    private bool busy;
+    private string? errorMessage;
+
+    private async Task VerifyAsync()
+    {
+        busy = true;
+        errorMessage = null;
+        var userId = await CurrentUser.GetRequiredUserIdAsync();
+        passwordVerified = await AccountService.VerifyPasswordAsync(userId, password);
+        if (!passwordVerified)
+            errorMessage = "Incorrect password. Please try again.";
+        busy = false;
+    }
+
+    private async Task ConfirmAsync()
+    {
+        busy = true;
+        var userId = await CurrentUser.GetRequiredUserIdAsync();
+        var result = await AccountService.DeleteAccountAsync(userId, password);
+        busy = false;
+
+        if (!result.Succeeded)
+        {
+            passwordVerified = false;
+            errorMessage = result.Error;
+            return;
+        }
+
+        MudDialog.Close(DialogResult.Ok(true));
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+}

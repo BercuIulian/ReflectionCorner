@@ -1,9 +1,6 @@
 ﻿@page "/signup"
-@using ReflectionCorner.Models
-@using ReflectionCorner.Infrastructure.Data
-@using System.ComponentModel.DataAnnotations
-@using Microsoft.EntityFrameworkCore
-@inject ApplicationDbContext Context
+@using ReflectionCorner.Modules.Accounts.Services
+@inject IAccountService AccountService
 @inject NavigationManager NavigationManager
 @inject ISnackbar Snackbar
 
@@ -188,64 +185,21 @@
 </style>
 
 @code {
-    private SignUpModel signUpModel = new SignUpModel();
+    private RegisterRequest signUpModel = new();
     private string? errorMessage;
-
-    private class SignUpModel
-    {
-        [Required]
-        [StringLength(50, MinimumLength = 3, ErrorMessage = "Username must be between 3 and 50 characters")]
-        public string Username { get; set; } = string.Empty;
-
-        [Required]
-        [EmailAddress(ErrorMessage = "Please enter a valid email address")]
-        [StringLength(100)]
-        public string Email { get; set; } = string.Empty;
-
-        [Required]
-        [StringLength(100, MinimumLength = 6, ErrorMessage = "Password must be at least 6 characters")]
-        public string Password { get; set; } = string.Empty;
-
-        [Required]
-        [Compare(nameof(Password), ErrorMessage = "Passwords do not match")]
-        public string ConfirmPassword { get; set; } = string.Empty;
-    }
 
     private async Task HandleValidSubmit()
     {
-        try
+        errorMessage = null;
+
+        var result = await AccountService.RegisterAsync(signUpModel);
+        if (!result.Succeeded)
         {
-            var existingUsername = await Context.Users.FirstOrDefaultAsync(u => u.Username == signUpModel.Username);
-            if (existingUsername != null)
-            {
-                errorMessage = "This username is already taken. Please choose a different one.";
-                return;
-            }
-
-            var existingEmail = await Context.Users.FirstOrDefaultAsync(u => u.Email == signUpModel.Email);
-            if (existingEmail != null)
-            {
-                errorMessage = "This email is already registered. Please use a different email or try logging in.";
-                return;
-            }
-
-            var newUser = new User
-            {
-                Username = signUpModel.Username,
-                Email = signUpModel.Email,
-                Password = signUpModel.Password
-            };
-
-            Context.Users.Add(newUser);
-            await Context.SaveChangesAsync();
-
-            Snackbar.Add("Account created successfully!", Severity.Success);
-            NavigationManager.NavigateTo("/login");
+            errorMessage = result.Error;
+            return;
         }
-        catch (Exception ex)
-        {
-            errorMessage = "An error occurred while signing up. Please try again.";
-            Console.WriteLine(ex.Message);
-        }
+
+        Snackbar.Add("Account created successfully!", Severity.Success);
+        NavigationManager.NavigateTo("/login");
     }
 }

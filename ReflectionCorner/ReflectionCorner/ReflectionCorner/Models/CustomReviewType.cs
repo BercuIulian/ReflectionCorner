@@ -1,4 +1,5 @@
 ﻿using System;
+using ReflectionCorner.Modules.Accounts.Models;
 using System.ComponentModel.DataAnnotations;
 
 namespace ReflectionCorner.Models

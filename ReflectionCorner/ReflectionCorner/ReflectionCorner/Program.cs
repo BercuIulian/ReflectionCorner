@@ -1,12 +1,10 @@
-using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Web;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
-using ReflectionCorner.Infrastructure.Data;
-using Microsoft.AspNetCore.Components.Authorization;
-using ReflectionCorner.Areas.Identity;
 using MudBlazor.Services;
-using ReflectionCorner.Services;
 using ReflectionCorner.Infrastructure.Auth;
+using ReflectionCorner.Infrastructure.Data;
+using ReflectionCorner.Modules.Accounts;
+using ReflectionCorner.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,10 +32,28 @@ builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
 builder.Services.AddScoped(sp =>
     sp.GetRequiredService<IDbContextFactory<ApplicationDbContext>>().CreateDbContext());
 
-// Add AuthenticationStateProvider
-builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthenticationStateProvider>();
-
+// Authentication: a cookie set by /account/complete-login. Blazor's built-in server
+// AuthenticationStateProvider exposes the cookie principal to components.
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/login";
+        options.LogoutPath = AuthEndpoints.LogoutPath;
+        options.SlidingExpiration = true;
+        options.ExpireTimeSpan = TimeSpan.FromDays(14);
+        options.Cookie.Name = "ReflectionCorner.Auth";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    });
+builder.Services.AddAuthorization();
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<LoginTicketStore>();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+
+// Feature modules
+builder.Services.AddAccountsModule();
 
 builder.Services.AddScoped<SearchService>();
 
@@ -60,6 +76,10 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapAuthEndpoints();
 app.MapBlazorHub();
 app.MapFallbackToPage("/_Host");
 

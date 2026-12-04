@@ -1,15 +1,21 @@
 ﻿@page "/edit-profile"
-@using System.Security.Claims
-@using ReflectionCorner.Infrastructure.Data
+@using ReflectionCorner.Modules.Accounts.Services
 @attribute [Authorize]
+@inject IAccountService AccountService
 @inject ICurrentUser CurrentUser
-@inject ApplicationDbContext Context
 @inject NavigationManager NavigationManager
+@inject ISnackbar Snackbar
 
 <div class="container mt-5">
     <div class="profile-card">
         <h2 class="card-title text-center mb-4">Edit Profile</h2>
 
+        @if (user is null)
+        {
+            <p class="text-center">Loading...</p>
+        }
+        else
+        {
         <EditForm Model="@user" OnValidSubmit="HandleValidSubmit">
             <DataAnnotationsValidator />
             <ValidationSummary class="mb-3 text-danger" />
@@ -39,23 +45,53 @@
                 <button type="button" class="btn btn-secondary" @onclick="CancelEdit">Cancel</button>
             </div>
         </EditForm>
+        }
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="alert alert-danger mt-3">@errorMessage</div>
+        }
     </div>
 </div>
 
 
 @code {
-    private User user;
+    // Edits a detached copy: Cancel simply discards it, nothing leaks into other pages.
+    private UpdateProfileRequest? user;
+    private string? errorMessage;
 
     protected override async Task OnInitializedAsync()
     {
-        var userId = await CurrentUser.GetUserIdAsync() ?? 0;
-        user = await Context.Users.FindAsync(userId);
+        if (await CurrentUser.GetUserIdAsync() is not int userId)
+            return;
+
+        var profile = await AccountService.GetProfileAsync(userId);
+        if (profile is null)
+        {
+            NavigationManager.NavigateTo("/profile");
+            return;
+        }
+
+        user = new UpdateProfileRequest
+        {
+            FirstName = profile.FirstName,
+            LastName = profile.LastName,
+            Contact = profile.Contact,
+            IsPublic = profile.IsPublic
+        };
     }
 
     private async Task HandleValidSubmit()
     {
-        Context.Update(user);
-        await Context.SaveChangesAsync();
+        errorMessage = null;
+        var userId = await CurrentUser.GetRequiredUserIdAsync();
+        var result = await AccountService.UpdateProfileAsync(userId, user!);
+        if (!result.Succeeded)
+        {
+            errorMessage = result.Error;
+            return;
+        }
+
+        Snackbar.Add("Profile updated.", Severity.Success);
         NavigationManager.NavigateTo("/profile");
     }
 

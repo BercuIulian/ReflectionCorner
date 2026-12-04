@@ -1,7 +1,4 @@
-﻿@using ReflectionCorner.Areas.Identity
-@inherits LayoutComponentBase
-@inject NavigationManager NavigationManager
-@inject AuthenticationStateProvider AuthenticationStateProvider
+﻿@inherits LayoutComponentBase
 
 <MudThemeProvider />
 <MudDialogProvider />
@@ -23,7 +20,9 @@
                             <a class="btn btn-outline-light mx-1" href="/add-review">Add Review</a>
                             <a class="btn btn-outline-light mx-1" href="/my-reviews">My Reviews</a>
                             <a class="btn btn-outline-light mx-1" href="/profile">Profile</a>
-                            <button class="btn btn-logout-red mx-1 logout-button" @onclick="Logout">Logout</button>
+                            <form method="post" action="/account/logout" class="d-inline">
+                                <button type="submit" class="btn btn-logout-red mx-1 logout-button">Logout</button>
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -35,12 +34,3 @@
         @Body
     </main>
 </div>
-
-@code {
-    private async Task Logout()
-    {
-        var authStateProvider = (CustomAuthenticationStateProvider)AuthenticationStateProvider;
-        authStateProvider.MarkUserAsLoggedOut();
-        NavigationManager.NavigateTo("/");
-    }
-}

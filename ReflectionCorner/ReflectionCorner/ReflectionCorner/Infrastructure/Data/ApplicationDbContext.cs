@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using ReflectionCorner.Modules.Accounts.Models;
 using ReflectionCorner.Models;
 
 namespace ReflectionCorner.Infrastructure.Data

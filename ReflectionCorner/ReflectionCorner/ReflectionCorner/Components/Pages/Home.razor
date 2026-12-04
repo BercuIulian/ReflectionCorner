@@ -2,6 +2,7 @@
 @attribute [Authorize]
 @inject ICurrentUser CurrentUser
 @inject NavigationManager NavigationManager
+@inject ISnackbar Snackbar
 
 <div class="home-page">
     <div class="welcome-card">
@@ -21,16 +22,21 @@
 @code {
     private string username = "";
 
+    [SupplyParameterFromQuery(Name = "loggedIn")]
+    public bool LoggedIn { get; set; }
+
     protected override async Task OnInitializedAsync()
     {
-        var currentUsername = await CurrentUser.GetUsernameAsync();
-        if (currentUsername is not null)
+        username = await CurrentUser.GetUsernameAsync() ?? "";
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        // Set by /account/complete-login; shown once, then removed from the address bar.
+        if (firstRender && LoggedIn)
         {
-            username = currentUsername;
-        }
-        else
-        {
-            NavigationManager.NavigateTo("/login");
+            Snackbar.Add("Logged in successfully!", Severity.Success);
+            NavigationManager.NavigateTo("/home", replace: true);
         }
     }
 }
