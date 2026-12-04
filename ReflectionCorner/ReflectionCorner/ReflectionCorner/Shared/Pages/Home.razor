@@ -1,0 +1,42 @@
+﻿@page "/home"
+@attribute [Authorize]
+@inject ICurrentUser CurrentUser
+@inject NavigationManager NavigationManager
+@inject ISnackbar Snackbar
+
+<div class="home-page">
+    <div class="welcome-card">
+        <h1 class="welcome-title">Welcome to ReflectionCorner</h1>
+
+        @if (!string.IsNullOrEmpty(username))
+        {
+            <p class="welcome-message">Hi <strong>@username</strong>, welcome back to ReflectionCorner!</p>
+        }
+        else
+        {
+            <p class="welcome-message">Welcome to ReflectionCorner!</p>
+        }
+    </div>
+</div>
+
+@code {
+    private string username = "";
+
+    [SupplyParameterFromQuery(Name = "loggedIn")]
+    public bool LoggedIn { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        username = await CurrentUser.GetUsernameAsync() ?? "";
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        // Set by /account/complete-login; shown once, then removed from the address bar.
+        if (firstRender && LoggedIn)
+        {
+            Snackbar.Add("Logged in successfully!", Severity.Success);
+            NavigationManager.NavigateTo("/home", replace: true);
+        }
+    }
+}

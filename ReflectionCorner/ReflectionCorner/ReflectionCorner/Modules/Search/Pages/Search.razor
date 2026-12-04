@@ -1,0 +1,144 @@
+﻿@page "/search"
+@using ReflectionCorner.Modules.Search.Models
+@using ReflectionCorner.Modules.Search.Services
+@attribute [Authorize]
+@inject ISearchService SearchService
+@inject ICurrentUser CurrentUser
+@inject ILogger<Search> Logger
+
+<div class="container mt-5">
+    <h3 class="page-title">Search Reviews</h3>
+
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <h4 class="card-title mb-3">Search Criteria</h4>
+
+            @if (!string.IsNullOrEmpty(validationMessage))
+            {
+                <div class="alert alert-warning">@validationMessage</div>
+            }
+
+            <EditForm Model="@searchCriteria" OnValidSubmit="HandleSearch">
+                <DataAnnotationsValidator />
+
+                <div class="row mb-4">
+                    <div class="col-md-4 mb-3">
+                        <label for="reviewTitle" class="form-label"><strong>Review Title</strong></label>
+                        <InputText id="reviewTitle" @bind-Value="searchCriteria.ReviewTitle"
+                                   class="form-control form-input" placeholder="Enter review title..." />
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="reviewType" class="form-label"><strong>Review Type</strong></label>
+                        <InputText id="reviewType" @bind-Value="searchCriteria.ReviewType"
+                                   class="form-control form-input" placeholder="e.g., Movie, TVShow..." />
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="username" class="form-label"><strong>Username</strong></label>
+                        <InputText id="username" @bind-Value="searchCriteria.Username"
+                                   class="form-control form-input" placeholder="Enter username..." />
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 justify-content-end">
+                    <button type="submit" class="btn btn-primary" disabled="@isSearching">
+                        @if (isSearching)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                            <span>Searching...</span>
+                        }
+                        else
+                        {
+                            <span>Search</span>
+                        }
+                    </button>
+                    <button type="button" class="btn btn-secondary" @onclick="ClearSearch">Clear</button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+
+    @if (hasSearched)
+    {
+        <div class="mt-4">
+            <h5>Search Results (@searchResults.Count found)</h5>
+        </div>
+
+        @if (searchResults.Any())
+        {
+            <div class="row g-3 mt-2">
+                @foreach (var result in searchResults)
+                {
+                    <div class="col-md-4">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title">@result.Title</h5>
+                                <p class="mb-1"><strong>By:</strong> @result.Username</p>
+                                <p class="mb-1"><strong>Type:</strong> @result.ReviewTypeName</p>
+                                @if (result.ReviewType != ReviewType.TVShow)
+                                {
+                                    <p class="mb-1"><strong>Rating:</strong> @result.Rating/5</p>
+                                    <p class="text-muted small mb-2">@result.Content</p>
+                                }
+                                <p class="text-muted small"><strong>Created:</strong> @result.CreatedAt.ToShortDateString()</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info mt-3">
+                <strong>No Results Found:</strong> No reviews match your search criteria. Try adjusting your search terms.
+            </div>
+        }
+    }
+</div>
+
+
+
+@code {
+    private SearchCriteria searchCriteria = new SearchCriteria();
+    private List<SearchResult> searchResults = new List<SearchResult>();
+    private bool hasSearched = false;
+    private bool isSearching = false;
+    private string? validationMessage;
+
+    private async Task HandleSearch()
+    {
+        validationMessage = null;
+        if (!searchCriteria.HasCriteria)
+        {
+            validationMessage = "Enter at least one search criterion.";
+            return;
+        }
+
+        isSearching = true;
+        try
+        {
+            var currentUserId = await CurrentUser.GetRequiredUserIdAsync();
+            searchResults = await SearchService.SearchReviewsAsync(searchCriteria, currentUserId);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "[Search.HandleSearch] Search failed");
+            searchResults = new List<SearchResult>();
+        }
+        finally
+        {
+            hasSearched = true;
+            isSearching = false;
+        }
+    }
+
+    private void ClearSearch()
+    {
+        searchCriteria = new SearchCriteria();
+        searchResults = new List<SearchResult>();
+        hasSearched = false;
+        validationMessage = null;
+    }
+}

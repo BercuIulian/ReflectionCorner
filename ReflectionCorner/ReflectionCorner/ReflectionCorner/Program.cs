@@ -1,11 +1,12 @@
-using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Web;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
-using ReflectionCorner.Data;
-using Microsoft.AspNetCore.Components.Authorization;
-using ReflectionCorner.Areas.Identity;
 using MudBlazor.Services;
-using ReflectionCorner.Services;
+using ReflectionCorner.Infrastructure.Auth;
+using ReflectionCorner.Infrastructure.Data;
+using ReflectionCorner.Modules.Accounts;
+using ReflectionCorner.Modules.Reviews;
+using ReflectionCorner.Modules.ReviewTypes;
+using ReflectionCorner.Modules.Search;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,18 +14,53 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorPages();
 builder.Services.AddServerSideBlazor();
 
-// Add DbContext
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+// Connection string comes from User Secrets (Development) or environment variables
+// (ConnectionStrings__DefaultConnection); appsettings.json only holds a placeholder.
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(connectionString) || connectionString.TrimEnd(';').EndsWith("Password=", StringComparison.OrdinalIgnoreCase))
+{
+    throw new InvalidOperationException(
+        "[Program] Missing ConnectionStrings:DefaultConnection. Set it with " +
+        "'dotnet user-secrets set \"ConnectionStrings:DefaultConnection\" \"<connection string>\"' " +
+        "or the ConnectionStrings__DefaultConnection environment variable.");
+}
 
-// Add AuthenticationStateProvider
-builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthenticationStateProvider>();
+// Services create one short-lived context per operation through the factory, so a
+// failed SaveChanges never leaks into the rest of the Blazor circuit.
+builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
+    options.UseNpgsql(connectionString));
 
-builder.Services.AddScoped<SearchService>();
+// Authentication: a cookie set by /account/complete-login. Blazor's built-in server
+// AuthenticationStateProvider exposes the cookie principal to components.
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/login";
+        options.LogoutPath = AuthEndpoints.LogoutPath;
+        options.SlidingExpiration = true;
+        options.ExpireTimeSpan = TimeSpan.FromDays(14);
+        options.Cookie.Name = "ReflectionCorner.Auth";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    });
+builder.Services.AddAuthorization();
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<LoginTicketStore>();
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+
+// Feature modules
+builder.Services.AddAccountsModule();
+builder.Services.AddReviewTypesModule();
+builder.Services.AddReviewsModule();
+builder.Services.AddSearchModule();
 
 builder.Services.AddMudServices();
 
 var app = builder.Build();
+
+app.Logger.LogInformation("[Program] Database provider configured {Provider}", "Npgsql");
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -39,6 +75,10 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapAuthEndpoints();
 app.MapBlazorHub();
 app.MapFallbackToPage("/_Host");
 

@@ -1,0 +1,37 @@
+﻿@inherits LayoutComponentBase
+
+<MudThemeProvider />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<div class="page">
+    <AuthorizeView>
+        <Authorized>
+            <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+                <div class="container">
+                    <div class="navbar-nav d-flex flex-row w-100">
+                        <div class="nav-focuse_left">
+                            <a class="navbar-brand" href="/latest">ReflectionCorner</a>
+                        </div>
+                        <div class="nav-focuse_right">
+                            <a class="btn btn-outline-light mx-1" href="/home">Home</a>
+                            <a class="btn btn-outline-light mx-1" href="/search">Search</a>
+                            <a class="btn btn-outline-light mx-1" href="/manage-review-types">Manage Types</a>
+                            <a class="btn btn-outline-light mx-1" href="/add-review">Add Review</a>
+                            <a class="btn btn-outline-light mx-1" href="/my-reviews">My Reviews</a>
+                            <a class="btn btn-outline-light mx-1" href="/profile">Profile</a>
+                            <form method="post" action="/account/logout" class="d-inline">
+                                <button type="submit" class="btn btn-logout-red mx-1 logout-button">Logout</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </Authorized>
+    </AuthorizeView>
+
+    <main class="container mt-4">
+        @Body
+    </main>
+</div>

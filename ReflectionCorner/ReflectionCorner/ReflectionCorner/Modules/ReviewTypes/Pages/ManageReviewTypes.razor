@@ -1,0 +1,144 @@
+﻿@page "/manage-review-types"
+@using ReflectionCorner.Modules.ReviewTypes.Services
+@attribute [Authorize]
+@inject ILogger<ManageReviewTypes> Logger
+@inject IReviewTypeService ReviewTypeService
+@inject ICurrentUser CurrentUser
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+
+<h3 class="page-title">Manage Review Types</h3>
+<div class="header-bar">    
+    <button class="btn add-btn" @onclick="ShowAddForm">Add New Review Type</button>
+</div>
+
+
+@if (showAddForm)
+{
+    <div class="card-form">
+        <h4 class="form-title">Add New Review Type</h4>
+        <EditForm Model="@newReviewType" OnValidSubmit="AddReviewType">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <div class="form-group">
+                <label for="name">Name:</label>
+                <InputText id="name" @bind-Value="newReviewType.Name" class="form-input" />
+            </div>
+
+            <div class="form-group">
+                <label for="desc">Description:</label>
+                <InputTextArea id="desc" @bind-Value="newReviewType.Description" class="form-input" rows="3" />
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn save-btn">Save</button>
+                <button type="button" class="btn cancel-btn" @onclick="CancelAdd">Cancel</button>
+            </div>
+        </EditForm>
+    </div>
+}
+
+
+<div class="review-grid">
+    @foreach (var reviewType in customReviewTypes)
+    {
+        <div class="review-card">
+            <h4 class="review-title">@reviewType.Name</h4>
+            <p class="truncate">@reviewType.Description</p>
+            <p><strong>Created:</strong> @reviewType.CreatedAt.ToShortDateString()</p>
+
+            <div class="review-actions">
+                <button class="btn delete-btn" @onclick="() => DeleteReviewType(reviewType)">Delete</button>
+            </div>
+        </div>
+    }
+</div>
+
+
+@code {
+    private IReadOnlyList<ReviewTypeDto> customReviewTypes = [];
+    private CreateReviewTypeRequest newReviewType = new();
+    private bool showAddForm = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCustomReviewTypes();
+    }
+
+    private async Task LoadCustomReviewTypes()
+    {
+        var userId = await CurrentUser.GetRequiredUserIdAsync();
+        customReviewTypes = await ReviewTypeService.GetMineAsync(userId);
+    }
+
+    private void ShowAddForm()
+    {
+        newReviewType = new CreateReviewTypeRequest();
+        showAddForm = true;
+    }
+
+    private void CancelAdd()
+    {
+        showAddForm = false;
+    }
+
+    private async Task AddReviewType()
+    {
+        ReviewTypeResult result;
+        try
+        {
+            var userId = await CurrentUser.GetRequiredUserIdAsync();
+            result = await ReviewTypeService.CreateAsync(userId, newReviewType);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "[ManageReviewTypes.AddReviewType] Creating review type failed unexpectedly");
+            Snackbar.Add("The review type could not be saved. Please try again.", Severity.Error);
+            return;
+        }
+
+        if (!result.Succeeded)
+        {
+            Snackbar.Add(result.Error!, Severity.Warning);
+            return;
+        }
+
+        await LoadCustomReviewTypes();
+        Snackbar.Add("Review type added successfully!", Severity.Success);
+        showAddForm = false;
+    }
+
+    private async Task DeleteReviewType(ReviewTypeDto reviewType)
+    {
+        var confirmed = await DialogService.ShowMessageBox(
+            "Delete review type",
+            $"Delete \"{reviewType.Name}\"?",
+            yesText: "Delete",
+            cancelText: "Cancel");
+        if (confirmed != true)
+            return;
+
+        ReviewTypeResult result;
+        try
+        {
+            var userId = await CurrentUser.GetRequiredUserIdAsync();
+            result = await ReviewTypeService.DeleteAsync(reviewType.Id, userId);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "[ManageReviewTypes.DeleteReviewType] Deleting review type {ReviewTypeId} failed unexpectedly", reviewType.Id);
+            Snackbar.Add("The review type could not be deleted. Please try again.", Severity.Error);
+            return;
+        }
+
+        if (!result.Succeeded)
+        {
+            Snackbar.Add(result.Error!, Severity.Warning);
+            return;
+        }
+
+        await LoadCustomReviewTypes();
+        Snackbar.Add("Review type deleted successfully!", Severity.Success);
+    }
+}

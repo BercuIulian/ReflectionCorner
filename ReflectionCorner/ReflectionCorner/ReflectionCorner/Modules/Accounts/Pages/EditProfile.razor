@@ -1,0 +1,110 @@
+﻿@page "/edit-profile"
+@using ReflectionCorner.Modules.Accounts.Services
+@attribute [Authorize]
+@inject ILogger<EditProfile> Logger
+@inject IAccountService AccountService
+@inject ICurrentUser CurrentUser
+@inject NavigationManager NavigationManager
+@inject ISnackbar Snackbar
+
+<div class="container mt-5">
+    <div class="profile-card">
+        <h2 class="card-title text-center mb-4">Edit Profile</h2>
+
+        @if (user is null)
+        {
+            <p class="text-center">Loading...</p>
+        }
+        else
+        {
+        <EditForm Model="@user" OnValidSubmit="HandleValidSubmit">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="mb-3 text-danger" />
+
+            <div class="form-group">
+                <label for="firstName" class="form-label">First Name</label>
+                <InputText id="firstName" @bind-Value="user.FirstName" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label for="lastName" class="form-label">Last Name</label>
+                <InputText id="lastName" @bind-Value="user.LastName" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label for="contact" class="form-label">Contact</label>
+                <InputText id="contact" @bind-Value="user.Contact" class="form-control" />
+            </div>
+
+            <div class="form-check mb-4">
+                <InputCheckbox id="isPublic" @bind-Value="user.IsPublic" class="form-check-input" />
+                <label for="isPublic" class="form-check-label">Make profile public</label>
+            </div>
+
+            <div class="d-flex gap-2 justify-content-end">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <button type="button" class="btn btn-secondary" @onclick="CancelEdit">Cancel</button>
+            </div>
+        </EditForm>
+        }
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="alert alert-danger mt-3">@errorMessage</div>
+        }
+    </div>
+</div>
+
+
+@code {
+    // Edits a detached copy: Cancel simply discards it, nothing leaks into other pages.
+    private UpdateProfileRequest? user;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (await CurrentUser.GetUserIdAsync() is not int userId)
+            return;
+
+        var profile = await AccountService.GetProfileAsync(userId);
+        if (profile is null)
+        {
+            NavigationManager.NavigateTo("/profile");
+            return;
+        }
+
+        user = new UpdateProfileRequest
+        {
+            FirstName = profile.FirstName,
+            LastName = profile.LastName,
+            Contact = profile.Contact,
+            IsPublic = profile.IsPublic
+        };
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        errorMessage = null;
+        AccountResult result;
+        try
+        {
+            var userId = await CurrentUser.GetRequiredUserIdAsync();
+            result = await AccountService.UpdateProfileAsync(userId, user!);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "[EditProfile.HandleValidSubmit] Profile update failed unexpectedly");
+            result = AccountResult.Failure("Your profile could not be saved. Please try again.");
+        }
+
+        if (!result.Succeeded)
+        {
+            errorMessage = result.Error;
+            return;
+        }
+
+        Snackbar.Add("Profile updated.", Severity.Success);
+        NavigationManager.NavigateTo("/profile");
+    }
+
+    private void CancelEdit() => NavigationManager.NavigateTo("/profile");
+}
