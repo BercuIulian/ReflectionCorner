@@ -7,7 +7,7 @@ ReflectionCorner follows **Structured Modules**: each feature area owns its page
 ## Folder Structure
 
 ```
-ReflectionCorner/ReflectionCorner/   (web project)
+src/ReflectionCorner/   (web project)
 ├── Program.cs                    # composition root: auth, DbContext factory, Add*Module()
 ├── _Imports.razor                # Razor usings shared by every folder
 ├── Components/App.razor          # router (AuthorizeRouteView → RedirectToLogin)

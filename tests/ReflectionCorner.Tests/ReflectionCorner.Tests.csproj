@@ -22,7 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ReflectionCorner\ReflectionCorner.csproj" />
+    <ProjectReference Include="..\..\src\ReflectionCorner\ReflectionCorner.csproj" />
   </ItemGroup>
 
 </Project>
