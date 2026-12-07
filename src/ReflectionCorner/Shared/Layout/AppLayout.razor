@@ -1,0 +1,82 @@
+@inherits LayoutComponentBase
+@inject ICurrentUser CurrentUser
+@inject ThemeState ThemeState
+@inject ILogger<AppLayout> Logger
+
+<AppProviders>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <BrandLogo Href="/home" />
+
+            <nav class="links" aria-label="Main">
+                <NavLink href="/home" Match="NavLinkMatch.All">Home</NavLink>
+                <NavLink href="/latest" Match="NavLinkMatch.All">Feed</NavLink>
+                <NavLink href="/search" Match="NavLinkMatch.All">Search</NavLink>
+                <NavLink href="/my-reviews" Match="NavLinkMatch.All">My reviews</NavLink>
+            </nav>
+
+            <div class="actions">
+                <MudButton Href="/add-review"
+                           Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           Size="Size.Small"
+                           StartIcon="@Icons.Material.Filled.Add"
+                           Class="new-review">
+                    New review
+                </MudButton>
+
+                <MudMenu AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" aria-label="Account menu">
+                    <ActivatorContent>
+                        <span class="user-button" title="@username">
+                            <span class="avatar">@initials</span>
+                            <MudIcon Icon="@Icons.Material.Filled.KeyboardArrowDown" Size="Size.Small" />
+                        </span>
+                    </ActivatorContent>
+                    <ChildContent>
+                        <div class="menu-header">Signed in as <strong>@username</strong></div>
+                        <MudMenuItem Href="/profile" Icon="@Icons.Material.Outlined.Person">Profile</MudMenuItem>
+                        <MudMenuItem Href="/manage-review-types" Icon="@Icons.Material.Outlined.Category">Review types</MudMenuItem>
+                        <MudMenuItem OnClick="ToggleThemeAsync"
+                                     Icon="@(ThemeState.IsDarkMode ? Icons.Material.Outlined.LightMode : Icons.Material.Outlined.DarkMode)">
+                            @(ThemeState.IsDarkMode ? "Light theme" : "Dark theme")
+                        </MudMenuItem>
+                        <MudDivider Class="my-1" />
+                        <form method="post" action="/account/logout" class="logout-form">
+                            <button type="submit" class="logout-button">
+                                <MudIcon Icon="@Icons.Material.Outlined.Logout" Size="Size.Small" />
+                                <span>Log out</span>
+                            </button>
+                        </form>
+                    </ChildContent>
+                </MudMenu>
+            </div>
+        </div>
+    </header>
+
+    <main class="content">
+        @Body
+    </main>
+</AppProviders>
+
+@code {
+    private string username = "";
+    private string initials = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            username = await CurrentUser.GetUsernameAsync() ?? "";
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "[AppLayout.OnInitializedAsync] Failed to read the current username");
+        }
+
+        initials = string.IsNullOrWhiteSpace(username)
+            ? "?"
+            : username.Trim()[..Math.Min(2, username.Trim().Length)].ToUpperInvariant();
+    }
+
+    private Task ToggleThemeAsync() => ThemeState.SetDarkModeAsync(!ThemeState.IsDarkMode);
+}

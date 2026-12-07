@@ -1,0 +1,38 @@
+@page
+@model ReflectionCorner.Pages.ErrorModel
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Environment
+@{
+    Layout = null;
+    var background = Model.IsDarkMode ? "#14130F" : "#F6F1E7";
+    var surface = Model.IsDarkMode ? "#1D1B17" : "#FFFDF8";
+    var border = Model.IsDarkMode ? "#34302A" : "#E2D8C6";
+    var text = Model.IsDarkMode ? "#F1EBDD" : "#1C1A17";
+    var secondary = Model.IsDarkMode ? "#BDB4A3" : "#5E574C";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Something went wrong · Reflection Corner</title>
+    <base href="~/" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600&family=Fraunces:wght@400&display=swap" rel="stylesheet" />
+    <link href="css/app.css" rel="stylesheet" />
+</head>
+<body style="background:@background;color:@text;margin:0">
+    <main style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box">
+        <div style="max-width:480px;width:100%;background:@surface;border:1px solid @border;border-radius:16px;padding:40px;text-align:center">
+            <img src="images/logo-mark.png" alt="" width="40" height="40" />
+            <h1 style="font-family:var(--rc-font-serif);font-weight:400;font-size:32px;margin:16px 0 8px">Something went wrong</h1>
+            <p style="color:@secondary;margin:0 0 24px">The page could not be loaded. Please try again in a moment.</p>
+            <a href="/" style="display:inline-block;padding:12px 20px;border-radius:6px;background:@text;color:@background;text-decoration:none;font-weight:600">Back to the start</a>
+            @if (Model.ShowRequestId && Environment.IsDevelopment())
+            {
+                <p style="color:@secondary;font-size:12px;margin:24px 0 0">Request ID: <code>@Model.RequestId</code></p>
+            }
+        </div>
+    </main>
+</body>
+</html>

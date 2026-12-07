@@ -1,0 +1,61 @@
+<article class="review-card">
+    <div class="card-top">
+        <TypeBadge Kind="Model.Kind" Text="@Model.TypeName" />
+        @if (ShowRating)
+        {
+            <RatingStars Value="Model.Rating" />
+        }
+    </div>
+
+    <h3 class="card-title">@Model.Title</h3>
+
+    @if (ShowExcerpt)
+    {
+        <p class="card-excerpt">@Model.Excerpt</p>
+    }
+
+    <div class="card-footer">
+        @if (Variant == ReviewCardVariant.Mine)
+        {
+            <span class="card-meta">
+                <span class="dot @(Model.IsPublic == true ? "public" : "private")"></span>
+                @(Model.IsPublic == true ? "Public" : "Private") · @Model.CreatedAt.ToString("MMM d, yyyy")
+            </span>
+            @if (ShowActions)
+            {
+                <span class="card-actions">
+                    <MudButton Variant="MudBlazor.Variant.Text" Size="Size.Small" OnClick="() => OnEdit.InvokeAsync(Model.Id)">Edit</MudButton>
+                    <MudButton Variant="MudBlazor.Variant.Text" Size="Size.Small" Color="Color.Error" OnClick="() => OnDelete.InvokeAsync(Model.Id)">Delete</MudButton>
+                </span>
+            }
+        }
+        else
+        {
+            <span class="card-author">by @Model.Author</span>
+            <span class="card-date">@Model.CreatedAt.ToString("MMM d, yyyy")</span>
+        }
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public ReviewCardModel Model { get; set; } = default!;
+
+    [Parameter]
+    public ReviewCardVariant Variant { get; set; } = ReviewCardVariant.Feed;
+
+    /// <summary>Edit/Delete buttons for <see cref="ReviewCardVariant.Mine"/> cards.</summary>
+    [Parameter]
+    public bool ShowActions { get; set; } = true;
+
+    [Parameter]
+    public EventCallback<int> OnEdit { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnDelete { get; set; }
+
+    // TV-show reviews only have a name (the form collects no rating or text for them).
+    private bool ShowRating => Model.Kind != ReviewCardKind.TvShow && Model.Rating is > 0;
+
+    private bool ShowExcerpt => Model.Kind != ReviewCardKind.TvShow && !string.IsNullOrWhiteSpace(Model.Excerpt);
+}

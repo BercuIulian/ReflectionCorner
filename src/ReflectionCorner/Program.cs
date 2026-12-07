@@ -7,6 +7,7 @@ using ReflectionCorner.Modules.Accounts;
 using ReflectionCorner.Modules.Reviews;
 using ReflectionCorner.Modules.ReviewTypes;
 using ReflectionCorner.Modules.Search;
+using ReflectionCorner.Shared.Theme;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -57,6 +58,7 @@ builder.Services.AddReviewsModule();
 builder.Services.AddSearchModule();
 
 builder.Services.AddMudServices();
+builder.Services.AddScoped<ThemeState>();
 
 var app = builder.Build();
 

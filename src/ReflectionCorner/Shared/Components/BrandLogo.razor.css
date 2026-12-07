@@ -1,0 +1,29 @@
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--mud-palette-text-primary);
+}
+
+.brand-mark {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+}
+
+.brand-wordmark {
+    font-family: var(--rc-font-script);
+    font-size: 26px;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.brand-large .brand-mark {
+    width: 34px;
+    height: 34px;
+}
+
+.brand-large .brand-wordmark {
+    font-size: 32px;
+}
