@@ -12,7 +12,7 @@
 
 ```bash
 # Development
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<connection string>" --project ReflectionCorner/ReflectionCorner/ReflectionCorner.csproj
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<connection string>" --project src/ReflectionCorner/ReflectionCorner.csproj
 
 # Any environment
 export ConnectionStrings__DefaultConnection="Host=…;Database=ReflectionCorner;Username=…;Password=…"

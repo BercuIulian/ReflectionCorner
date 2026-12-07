@@ -8,9 +8,9 @@ ReflectionCorner is a Blazor Server web app where users write reviews with ratin
 
 ```bash
 dotnet tool restore
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=ReflectionCorner;Username=postgres;Password=<your password>" --project ReflectionCorner/ReflectionCorner/ReflectionCorner.csproj
-dotnet ef database update --project ReflectionCorner/ReflectionCorner/ReflectionCorner.csproj
-dotnet run --project ReflectionCorner/ReflectionCorner/ReflectionCorner.csproj --launch-profile http
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=ReflectionCorner;Username=postgres;Password=<your password>" --project src/ReflectionCorner/ReflectionCorner.csproj
+dotnet ef database update --project src/ReflectionCorner/ReflectionCorner.csproj
+dotnet run --project src/ReflectionCorner/ReflectionCorner.csproj --launch-profile http
 ```
 
 Open <http://localhost:5098>, sign up, and log in. The full walkthrough is in [Getting Started](docs/getting-started.md).
@@ -36,11 +36,12 @@ Open <http://localhost:5098>, sign up, and log in. The full walkthrough is in [G
 
 ```
 ReflectionCorner.sln
-ReflectionCorner/
+src/
   ReflectionCorner/            # web app
     Modules/                   # Accounts, ReviewTypes, Reviews, Search
     Shared/                    # layout and shared components
     Infrastructure/            # EF Core, migrations, authentication
+tests/
   ReflectionCorner.Tests/      # service tests
 docs/                          # documentation
 ```

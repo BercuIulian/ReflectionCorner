@@ -26,7 +26,7 @@ The connection string is **not** stored in `appsettings.json` (it only holds a p
 ```bash
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" \
   "Host=localhost;Port=5432;Database=ReflectionCorner;Username=postgres;Password=<your password>" \
-  --project ReflectionCorner/ReflectionCorner/ReflectionCorner.csproj
+  --project src/ReflectionCorner/ReflectionCorner.csproj
 ```
 
 The app refuses to start with a clear error if the value is missing. Other environments can use the `ConnectionStrings__DefaultConnection` environment variable. See [Configuration](configuration.md).
@@ -34,7 +34,7 @@ The app refuses to start with a clear error if the value is missing. Other envir
 ## 3. Create the database
 
 ```bash
-dotnet ef database update --project ReflectionCorner/ReflectionCorner/ReflectionCorner.csproj
+dotnet ef database update --project src/ReflectionCorner/ReflectionCorner.csproj
 ```
 
 This creates the `ReflectionCorner` database (if needed) and applies every migration in `Infrastructure/Migrations/`.
@@ -42,7 +42,7 @@ This creates the `ReflectionCorner` database (if needed) and applies every migra
 ## 4. Run the app
 
 ```bash
-dotnet run --project ReflectionCorner/ReflectionCorner/ReflectionCorner.csproj --launch-profile http
+dotnet run --project src/ReflectionCorner/ReflectionCorner.csproj --launch-profile http
 ```
 
 | Profile | URL |
