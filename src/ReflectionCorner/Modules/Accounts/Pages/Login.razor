@@ -1,4 +1,4 @@
-﻿@page "/login"
+@page "/login"
 @layout AuthLayout
 @using ReflectionCorner.Modules.Accounts.Services
 @inject ILogger<Login> Logger
@@ -6,175 +6,50 @@
 @inject LoginTicketStore LoginTickets
 @inject NavigationManager NavigationManager
 
-<div class="page-container">
-    <header class="header">
-        <MudLink Href="/" Underline="Underline.None">
-            <MudText Typo="Typo.h5" Class="brand">ReflectionCorner</MudText>
-        </MudLink>
+<PageTitle>Log in · Reflection Corner</PageTitle>
+
+<section class="auth-card">
+    <header class="auth-heading">
+        <h1 class="auth-title">Welcome back</h1>
+        <p class="auth-subtitle">Log in to continue your journal.</p>
     </header>
 
-    <main class="main-content">
-        <div class="form-box">
-            <MudText Typo="Typo.h3" Align="Align.Center" Class="form-title">Log In</MudText>
+    <EditForm Model="@loginModel" OnValidSubmit="HandleValidSubmit" class="auth-form">
+        <DataAnnotationsValidator />
 
-            <EditForm Model="@loginModel" OnValidSubmit="HandleValidSubmit" Class="auth-form">
-                <DataAnnotationsValidator />
+        <MudTextField @bind-Value="loginModel.Username"
+                      Label="Username"
+                      Variant="Variant.Outlined"
+                      FullWidth="true"
+                      AutoFocus="true"
+                      For="@(() => loginModel.Username)" />
 
-                <div class="form-field">
-                    <MudTextField @bind-Value="loginModel.Username"
-                                  Label="Username"
-                                  Variant="Variant.Outlined"
-                                  FullWidth="true"
-                                  For="@(() => loginModel.Username)"
-                                  Class="input-field" />
-                </div>
+        <MudTextField @bind-Value="loginModel.Password"
+                      Label="Password"
+                      Variant="Variant.Outlined"
+                      FullWidth="true"
+                      InputType="InputType.Password"
+                      For="@(() => loginModel.Password)" />
 
-                <div class="form-field">
-                    <MudTextField @bind-Value="loginModel.Password"
-                                  Label="Password"
-                                  Variant="Variant.Outlined"
-                                  FullWidth="true"
-                                  InputType="InputType.Password"
-                                  For="@(() => loginModel.Password)"
-                                  Class="input-field" />
-                </div>
-
-                @if (!string.IsNullOrWhiteSpace(errorMessage))
-                {
-                    <MudAlert Severity="Severity.Error" Dense="true" Class="error-alert">@errorMessage</MudAlert>
-                }
-
-                <div class="form-actions">
-                    <MudButton ButtonType="ButtonType.Submit"
-                               Variant="Variant.Filled"
-                               Color="Color.Primary"
-                               FullWidth="true"
-                               Size="Size.Large"
-                               Class="submit-button">
-                        Log In
-                    </MudButton>
-                </div>
-            </EditForm>
-
-            <div class="form-footer">
-                <MudText Align="Align.Center" Typo="Typo.body2">
-                    Don't have an account?
-                    <MudLink Href="/signup" Underline="Underline.Always" Color="Color.Primary">Sign up</MudLink>
-                </MudText>
-            </div>
-        </div>
-    </main>
-
-    <footer class="footer">
-        <MudLink Href="/privacy" Underline="Underline.None" Class="footer-link">Privacy Policy</MudLink>
-        <MudLink Href="/terms" Underline="Underline.None" Class="footer-link">Terms of Service</MudLink>
-    </footer>
-</div>
-
-<style>
-    @@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
-
-    * {
-        font-family: 'Poppins', sans-serif;
-    }
-
-    .page-container {
-        display: flex;
-        flex-direction: column;
-        min-height: 100vh;
-        background: linear-gradient(180deg, #ffffff 0%, #f0f4ff 100%);
-        font-family: 'Poppins', sans-serif;
-    }
-
-    .header {
-        display: flex;
-        justify-content: center;
-        padding: 1rem;
-    }
-
-    .brand {
-        font-weight: 700;
-        font-size: 1.75rem;
-        color: #333;
-        text-decoration: none;
-        align-items: center;
-    }
-
-    .main-content {
-        flex: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 2rem;
-    }
-
-    .form-box {
-        background: white;
-        padding: 3rem 2rem;
-        border-radius: 12px;
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
-        width: 100%;
-        max-width: 400px;
-    }
-
-    .form-title {
-        font-weight: 600;
-        margin-bottom: 2rem;
-        color: #222;
-    }
-
-    .auth-form {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .form-field {
-        margin-bottom: 1.5rem;
-    }
-
-    .input-field {
-        font-size: 1rem;
-    }
-
-    .form-actions {
-        margin-top: 1.5rem;
-    }
-
-    .submit-button {
-        height: 48px;
-        font-weight: 600;
-        border-radius: 8px;
-        text-transform: none;
-    }
-
-    .error-alert {
-        margin-top: 1rem;
-        margin-bottom: 1rem;
-    }
-
-    .form-footer {
-        margin-top: 2rem;
-        text-align: center;
-    }
-
-    .footer {
-        display: flex;
-        justify-content: center;
-        gap: 2rem;
-        padding: 2rem;
-        font-size: 0.875rem;
-        color: #777;
-    }
-
-    .footer-link {
-        color: #777;
-        transition: color 0.3s;
-    }
-
-        .footer-link:hover {
-            color: #333;
+        @if (!string.IsNullOrWhiteSpace(errorMessage))
+        {
+            <MudAlert Severity="Severity.Error" Dense="true" Variant="Variant.Text">@errorMessage</MudAlert>
         }
-</style>
+
+        <MudButton ButtonType="ButtonType.Submit"
+                   Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   Size="Size.Large"
+                   FullWidth="true"
+                   Class="auth-submit">
+            Log in
+        </MudButton>
+    </EditForm>
+
+    <p class="auth-switch">
+        New here? <a href="/signup">Create an account</a>
+    </p>
+</section>
 
 @code {
     private LoginRequest loginModel = new();
