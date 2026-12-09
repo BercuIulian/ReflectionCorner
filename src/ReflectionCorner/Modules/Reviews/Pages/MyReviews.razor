@@ -1,4 +1,5 @@
 ﻿@page "/my-reviews"
+@using ReflectionCorner.Modules.Reviews.Components
 @using ReflectionCorner.Modules.Reviews.Services
 @attribute [Authorize]
 @inject IReviewService ReviewService
@@ -8,31 +9,175 @@
 @inject ISnackbar Snackbar
 @inject ILogger<MyReviews> Logger
 
-<h3 class="page-title">My Reviews</h3>
-<div class="review-grid">
-    @foreach (var review in reviews)
-    {
-        <div class="review-card">
-            <h4 class="review-title">@review.Title</h4>
-            <p><strong>Type:</strong> @review.TypeName</p>
-            @if (review.Type != ReviewType.TVShow)
-            {
-                <p><strong>Rating:</strong> @review.Rating/5</p>
-                <p class="review-content">@review.Content</p>
-            }
-            <p><strong>Created:</strong> @review.CreatedAt.ToShortDateString()</p>
-            <p><strong>Visibility:</strong> @(review.IsPublic ? "Public" : "Private")</p>
+<PageTitle>My reviews · Reflection Corner</PageTitle>
 
-            <div class="review-actions">
-                <button class="btn edit-btn" @onclick="() => EditReview(review.Id)">Edit</button>
-                <button class="btn delete-btn" @onclick="() => DeleteReview(review.Id)">Delete</button>
+<PageHeader Overline="Your journal" Title="My reviews" Description="@Summary">
+    <Actions>
+        <MudButton Href="/add-review"
+                   Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   StartIcon="@Icons.Material.Filled.Add">
+            New review
+        </MudButton>
+    </Actions>
+</PageHeader>
+
+@if (isLoading)
+{
+    <div class="rc-grid-3">
+        @for (var i = 0; i < 3; i++)
+        {
+            <div class="skeleton-card rc-surface">
+                <MudSkeleton Width="72px" Height="22px" />
+                <MudSkeleton Width="70%" Height="32px" />
+                <MudSkeleton SkeletonType="SkeletonType.Text" />
+                <MudSkeleton SkeletonType="SkeletonType.Text" Width="85%" />
+                <MudSkeleton SkeletonType="SkeletonType.Text" Width="40%" />
             </div>
-        </div>
+        }
+    </div>
+}
+else if (loadFailed)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Text">
+        We couldn't load your reviews. Please try again in a moment.
+    </MudAlert>
+}
+else if (reviews.Count == 0)
+{
+    <EmptyState Icon="@Icons.Material.Outlined.MenuBook"
+                Title="Your journal is empty"
+                Body="Write your first review — keep it to yourself or share it with everyone."
+                ActionText="Write a review"
+                ActionHref="/add-review" />
+}
+else
+{
+    <div class="toolbar">
+        <MudTextField T="string"
+                      @bind-Value="titleFilter"
+                      @bind-Value:after="ResetPaging"
+                      Immediate="true"
+                      DebounceInterval="200"
+                      Placeholder="Filter by title"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense"
+                      Adornment="Adornment.Start"
+                      AdornmentIcon="@Icons.Material.Outlined.Search"
+                      Clearable="true"
+                      Class="title-filter" />
+
+        <MudChipSet T="string"
+                    @bind-SelectedValue="typeFilter"
+                    @bind-SelectedValue:after="ResetPaging"
+                    SelectionMode="SelectionMode.SingleSelection"
+                    CheckMark="false"
+                    Variant="Variant.Outlined"
+                    Color="Color.Primary"
+                    Class="type-chips">
+            <MudChip T="string" Value="@AllTypes" Text="All" />
+            @foreach (var typeName in TypeNames)
+            {
+                <MudChip T="string" Value="typeName" Text="@typeName" />
+            }
+        </MudChipSet>
+
+        <MudSelect T="string"
+                   @bind-Value="visibilityFilter"
+                   @bind-Value:after="ResetPaging"
+                   Label="Visibility"
+                   Variant="Variant.Outlined"
+                   Margin="Margin.Dense"
+                   Dense="true"
+                   Class="visibility-select">
+            <MudSelectItem T="string" Value="@AllVisibility">All</MudSelectItem>
+            <MudSelectItem T="string" Value="@PublicOnly">Public</MudSelectItem>
+            <MudSelectItem T="string" Value="@PrivateOnly">Private</MudSelectItem>
+        </MudSelect>
+    </div>
+
+    @if (FilteredReviews.Count == 0)
+    {
+        <EmptyState Icon="@Icons.Material.Outlined.FilterAltOff"
+                    Title="No reviews match these filters"
+                    Body="Try another title, type or visibility."
+                    ActionText="Clear filters"
+                    OnAction="ClearFilters" />
     }
-</div>
+    else
+    {
+        <div class="rc-grid-3">
+            @foreach (var review in FilteredReviews.Take(visibleCount))
+            {
+                <ReviewCard @key="review.Id"
+                            Model="review"
+                            Variant="ReviewCardVariant.Mine"
+                            OnEdit="EditReview"
+                            OnDelete="DeleteReview" />
+            }
+        </div>
+
+        @if (FilteredReviews.Count > visibleCount)
+        {
+            <div class="load-more">
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="LoadMore">
+                    Load more
+                </MudButton>
+            </div>
+        }
+    }
+}
 
 @code {
-    private IReadOnlyList<ReviewListItem> reviews = [];
+    private const int PageSize = 9;
+
+    private const string AllTypes = "";
+    private const string AllVisibility = "all";
+    private const string PublicOnly = "public";
+    private const string PrivateOnly = "private";
+
+    private IReadOnlyList<ReviewCardModel> reviews = [];
+    private bool isLoading = true;
+    private bool loadFailed;
+    private int visibleCount = PageSize;
+
+    private string? titleFilter;
+    private string? typeFilter = AllTypes;
+    private string visibilityFilter = AllVisibility;
+
+    private string? Summary
+    {
+        get
+        {
+            if (isLoading || loadFailed)
+            {
+                return null;
+            }
+
+            var publicCount = reviews.Count(r => r.IsPublic == true);
+            var noun = reviews.Count == 1 ? "review" : "reviews";
+            return $"{reviews.Count} {noun} · {publicCount} public · {reviews.Count - publicCount} private";
+        }
+    }
+
+    // One chip per type the user actually wrote about, including custom types by name.
+    private IEnumerable<string> TypeNames => reviews
+        .Select(r => r.TypeName)
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .Order(StringComparer.OrdinalIgnoreCase);
+
+    private IReadOnlyList<ReviewCardModel> FilteredReviews => reviews
+        .Where(r => string.IsNullOrWhiteSpace(titleFilter)
+                    || r.Title.Contains(titleFilter.Trim(), StringComparison.OrdinalIgnoreCase))
+        .Where(r => string.IsNullOrEmpty(typeFilter)
+                    || string.Equals(r.TypeName, typeFilter, StringComparison.OrdinalIgnoreCase))
+        .Where(r => visibilityFilter switch
+        {
+            PublicOnly => r.IsPublic == true,
+            PrivateOnly => r.IsPublic != true,
+            _ => true,
+        })
+        .ToList();
 
     protected override async Task OnInitializedAsync()
     {
@@ -41,20 +186,56 @@
 
     private async Task LoadReviews()
     {
-        var userId = await CurrentUser.GetRequiredUserIdAsync();
-        reviews = await ReviewService.GetMineAsync(userId);
+        try
+        {
+            var userId = await CurrentUser.GetRequiredUserIdAsync();
+            var items = await ReviewService.GetMineAsync(userId);
+            reviews = items.Select(item => item.ToCard()).ToList();
+            loadFailed = false;
+
+            // Drop a type filter whose last review was just deleted.
+            if (!string.IsNullOrEmpty(typeFilter)
+                && !reviews.Any(r => string.Equals(r.TypeName, typeFilter, StringComparison.OrdinalIgnoreCase)))
+            {
+                typeFilter = AllTypes;
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "[MyReviews.LoadReviews] Failed to load reviews");
+            reviews = [];
+            loadFailed = true;
+            Snackbar.Add("We couldn't load your reviews.", Severity.Error);
+        }
+        finally
+        {
+            isLoading = false;
+        }
     }
+
+    private void ClearFilters()
+    {
+        titleFilter = null;
+        typeFilter = AllTypes;
+        visibilityFilter = AllVisibility;
+        ResetPaging();
+    }
+
+    // Paging is client-side over the filtered list; any filter change starts again from the first page.
+    private void ResetPaging() => visibleCount = PageSize;
+
+    private void LoadMore() => visibleCount += PageSize;
 
     private void EditReview(int reviewId) => NavigationManager.NavigateTo($"/edit-review/{reviewId}");
 
     private async Task DeleteReview(int reviewId)
     {
-        var confirmed = await DialogService.ShowMessageBox(
-            "Confirm Deletion",
-            "Are you sure you want to delete this review?",
-            yesText: "Delete",
-            cancelText: "Cancel");
-        if (confirmed != true)
+        var title = reviews.FirstOrDefault(r => r.Id == reviewId)?.Title ?? "This review";
+        var confirmed = await DialogService.ConfirmAsync(
+            "Delete this review?",
+            $"“{title}” will be removed from your journal. This can’t be undone.",
+            "Delete review");
+        if (!confirmed)
             return;
 
         try

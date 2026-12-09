@@ -37,9 +37,9 @@ else
     [Parameter]
     public EventCallback<int> OnDelete { get; set; }
 
-    private bool ShowRating => Model.Kind != ReviewCardKind.TvShow && Model.Rating is > 0;
+    private bool ShowRating => Model.Rating is > 0;
 
-    private bool ShowExcerpt => Model.Kind != ReviewCardKind.TvShow && !string.IsNullOrWhiteSpace(Model.Excerpt);
+    private bool ShowExcerpt => !string.IsNullOrWhiteSpace(Model.Excerpt);
 
     private bool CanOpen => Interactive && ShowExcerpt;
 

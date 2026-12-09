@@ -104,6 +104,8 @@
 
 .card-actions {
     display: inline-flex;
+    align-items: center;
+    padding: 0;
     gap: 2px;
     margin-right: -8px;
 }
