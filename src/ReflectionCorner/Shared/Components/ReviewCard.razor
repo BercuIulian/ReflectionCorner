@@ -1,41 +1,22 @@
-<article class="review-card">
-    <div class="card-top">
-        <TypeBadge Kind="Model.Kind" Text="@Model.TypeName" />
-        @if (ShowRating)
-        {
-            <RatingStars Value="Model.Rating" />
-        }
-    </div>
+@inject IDialogService DialogService
 
-    <h3 class="card-title">@Model.Title</h3>
-
-    @if (ShowExcerpt)
-    {
-        <p class="card-excerpt">@Model.Excerpt</p>
-    }
-
-    <div class="card-footer">
-        @if (Variant == ReviewCardVariant.Mine)
-        {
-            <span class="card-meta">
-                <span class="dot @(Model.IsPublic == true ? "public" : "private")"></span>
-                @(Model.IsPublic == true ? "Public" : "Private") · @Model.CreatedAt.ToString("MMM d, yyyy")
-            </span>
-            @if (ShowActions)
-            {
-                <span class="card-actions">
-                    <MudButton Variant="MudBlazor.Variant.Text" Size="Size.Small" OnClick="() => OnEdit.InvokeAsync(Model.Id)">Edit</MudButton>
-                    <MudButton Variant="MudBlazor.Variant.Text" Size="Size.Small" Color="Color.Error" OnClick="() => OnDelete.InvokeAsync(Model.Id)">Delete</MudButton>
-                </span>
-            }
-        }
-        else
-        {
-            <span class="card-author">by @Model.Author</span>
-            <span class="card-date">@Model.CreatedAt.ToString("MMM d, yyyy")</span>
-        }
-    </div>
-</article>
+@if (CanOpen)
+{
+    <article class="review-card clickable"
+             role="button"
+             tabindex="0"
+             aria-label="@($"Read the full review of {Model.Title}")"
+             @onclick="OpenAsync"
+             @onkeydown="OnKeyDown">
+        @CardBody
+    </article>
+}
+else
+{
+    <article class="review-card">
+        @CardBody
+    </article>
+}
 
 @code {
     [Parameter, EditorRequired]
@@ -44,9 +25,11 @@
     [Parameter]
     public ReviewCardVariant Variant { get; set; } = ReviewCardVariant.Feed;
 
-    /// <summary>Edit/Delete buttons for <see cref="ReviewCardVariant.Mine"/> cards.</summary>
     [Parameter]
     public bool ShowActions { get; set; } = true;
+
+    [Parameter]
+    public bool Interactive { get; set; } = true;
 
     [Parameter]
     public EventCallback<int> OnEdit { get; set; }
@@ -54,8 +37,90 @@
     [Parameter]
     public EventCallback<int> OnDelete { get; set; }
 
-    // TV-show reviews only have a name (the form collects no rating or text for them).
     private bool ShowRating => Model.Kind != ReviewCardKind.TvShow && Model.Rating is > 0;
 
     private bool ShowExcerpt => Model.Kind != ReviewCardKind.TvShow && !string.IsNullOrWhiteSpace(Model.Excerpt);
+
+    private bool CanOpen => Interactive && ShowExcerpt;
+
+    private RenderFragment CardBody => __builder =>
+    {
+        <div class="card-top">
+            <TypeBadge Kind="Model.Kind" Text="@Model.TypeName" />
+            @if (ShowRating)
+            {
+                <RatingStars Value="Model.Rating" />
+            }
+        </div>
+
+        <h3 class="card-title">@Model.Title</h3>
+
+        @if (ShowExcerpt)
+        {
+            <p class="card-excerpt">@Model.Excerpt</p>
+        }
+
+        <div class="card-footer">
+            @if (Variant == ReviewCardVariant.Mine)
+            {
+                <span class="card-meta">
+                    <span class="dot @(Model.IsPublic == true ? "public" : "private")"></span>
+                    @(Model.IsPublic == true ? "Public" : "Private") · @Model.CreatedAt.ToString("MMM d, yyyy")
+                </span>
+                @if (ShowActions)
+                {
+                    <span class="card-actions" @onclick:stopPropagation="true" @onkeydown:stopPropagation="true">
+                        <MudButton Variant="MudBlazor.Variant.Text" Size="Size.Small" OnClick="() => OnEdit.InvokeAsync(Model.Id)">Edit</MudButton>
+                        <MudButton Variant="MudBlazor.Variant.Text" Size="Size.Small" Color="Color.Error" OnClick="() => OnDelete.InvokeAsync(Model.Id)">Delete</MudButton>
+                    </span>
+                }
+            }
+            else
+            {
+                <span class="card-author">by @Model.Author</span>
+                <span class="card-date">@Model.CreatedAt.ToString("MMM d, yyyy")</span>
+            }
+        </div>
+    };
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key is "Enter" or " ")
+        {
+            await OpenAsync();
+        }
+    }
+
+    private async Task OpenAsync()
+    {
+        var parameters = new DialogParameters<ReviewDialog>
+        {
+            { x => x.Model, Model },
+            { x => x.Variant, Variant },
+            { x => x.ShowActions, ShowActions },
+        };
+        var options = new DialogOptions
+        {
+            MaxWidth = MaxWidth.Small,
+            FullWidth = true,
+            CloseButton = true,
+            CloseOnEscapeKey = true,
+        };
+
+        var dialog = await DialogService.ShowAsync<ReviewDialog>(null, parameters, options);
+        var result = await dialog.Result;
+        if (result is not { Canceled: false, Data: string action })
+        {
+            return;
+        }
+
+        if (action == ReviewDialog.EditAction)
+        {
+            await OnEdit.InvokeAsync(Model.Id);
+        }
+        else if (action == ReviewDialog.DeleteAction)
+        {
+            await OnDelete.InvokeAsync(Model.Id);
+        }
+    }
 }

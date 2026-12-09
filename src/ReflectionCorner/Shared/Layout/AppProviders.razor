@@ -3,11 +3,11 @@
 
 @* MudBlazor providers + theme wrapper shared by every layout. *@
 <MudThemeProvider Theme="AppTheme.Theme" IsDarkMode="ThemeState.IsDarkMode" />
-<MudPopoverProvider />
-<MudDialogProvider CloseOnEscapeKey="true" />
-<MudSnackbarProvider />
 
 <div class="rc-app @(ThemeState.IsDarkMode ? "rc-dark" : "rc-light")">
+    <MudPopoverProvider />
+    <MudDialogProvider CloseOnEscapeKey="true" />
+    <MudSnackbarProvider />
     @ChildContent
 </div>
 
