@@ -1,5 +1,6 @@
 ﻿@page "/add-review"
 @page "/edit-review/{ReviewId:int}"
+@using ReflectionCorner.Modules.Reviews.Components
 @using ReflectionCorner.Modules.Reviews.Services
 @using ReflectionCorner.Modules.ReviewTypes.Services
 @attribute [Authorize]
@@ -10,154 +11,282 @@
 @inject NavigationManager NavigationManager
 @inject ISnackbar Snackbar
 
-<h3 class="section-title">@((ReviewId.HasValue ? "Edit" : "Add") + " Review")</h3>
+<PageTitle>@(IsEdit ? "Edit review" : "New review") · Reflection Corner</PageTitle>
 
-<div class="review-form-container">
-    <EditForm Model="@review" OnValidSubmit="HandleValidSubmit">
-        <DataAnnotationsValidator />
-        <ValidationSummary />
+<PageHeader Overline="Your journal"
+            Title="@(IsEdit ? "Edit review" : "New review")"
+            Description="@(IsEdit ? "Change your words, your rating or who can read it." : "Write down what stayed with you.")" />
 
-        @if (!ReviewId.HasValue)
-        {
-            <div class="form-group mb-3">
-                <label for="type" class="form-label">Type</label>
-                <InputSelect id="type" class="form-control"
-                             Value="review.Type"
-                             ValueChanged="(ReviewType type) => OnTypeChanged(type)"
-                             ValueExpression="() => review.Type">
-                    <option value="@ReviewType.None">Select a type</option>
-                    <option value="@ReviewType.Movie">Movie</option>
-                    <option value="@ReviewType.TVShow">TV Show</option>
-                    <option value="@ReviewType.Episode">Episode</option>
-                    <option value="@ReviewType.Custom">Custom Type</option>
-                </InputSelect>
-            </div>
+@if (loadFailed)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Text">
+        We couldn't load the form. Please try again in a moment.
+    </MudAlert>
+}
+else
+{
+    <div class="editor">
+        <EditForm Model="@review" OnValidSubmit="HandleValidSubmit" class="review-form">
+            <DataAnnotationsValidator />
 
-            @if (review.Type == ReviewType.Custom)
+            @if (!IsEdit)
             {
-                <div class="form-group mb-3">
-                    <label for="customType" class="form-label">Custom Review Type</label>
-                    <InputSelect id="customType" @bind-Value="review.CustomReviewTypeId" class="form-control">
-                        <option value="">Select a custom type</option>
-                        @foreach (var customType in customReviewTypes)
+                <section class="form-section">
+                    <h2 class="section-label">What are you reviewing?</h2>
+                    <div class="type-tiles" role="radiogroup" aria-label="Review type">
+                        @foreach (var option in typeOptions)
                         {
-                            <option value="@customType.Id">@customType.Name</option>
+                            var selected = review.Type == option.Type;
+                            <button type="button"
+                                    class="type-tile @(selected ? "selected" : "")"
+                                    role="radio"
+                                    aria-checked="@(selected ? "true" : "false")"
+                                    @onclick="() => OnTypeChanged(option.Type)">
+                                <MudIcon Icon="@option.Icon" Class="tile-icon" />
+                                <span class="tile-label">@option.Label</span>
+                            </button>
                         }
-                    </InputSelect>
+                    </div>
+
+                    @if (review.Type == ReviewType.Custom)
+                    {
+                        @if (customReviewTypes.Count == 0)
+                        {
+                            <p class="picker-empty">
+                                You don't have any custom types yet.
+                                <a href="/manage-review-types">Manage review types</a>
+                            </p>
+                        }
+                        else
+                        {
+                            <MudSelect T="int?"
+                                       @bind-Value="review.CustomReviewTypeId"
+                                       Label="Custom type"
+                                       Placeholder="Select a custom type"
+                                       Variant="Variant.Outlined"
+                                       AnchorOrigin="Origin.BottomCenter">
+                                @foreach (var customType in customReviewTypes)
+                                {
+                                    <MudSelectItem T="int?" Value="@((int?)customType.Id)">@customType.Name</MudSelectItem>
+                                }
+                            </MudSelect>
+                        }
+                    }
+
+                    @if (review.Type == ReviewType.Episode)
+                    {
+                        @if (tvShows.Count == 0)
+                        {
+                            <p class="picker-empty">
+                                Episodes belong to a TV show. Add a TV show review first, then come back for its episodes.
+                            </p>
+                        }
+                        else
+                        {
+                            <MudSelect T="int?"
+                                       @bind-Value="review.ParentId"
+                                       Label="TV show"
+                                       Placeholder="Select a TV show"
+                                       Variant="Variant.Outlined"
+                                       AnchorOrigin="Origin.BottomCenter">
+                                @foreach (var tvShow in tvShows)
+                                {
+                                    <MudSelectItem T="int?" Value="@((int?)tvShow.Id)">@tvShow.Title</MudSelectItem>
+                                }
+                            </MudSelect>
+                        }
+                    }
+                </section>
+            }
+
+            @if (review.Type != ReviewType.None)
+            {
+                <section class="form-section">
+                    @switch (review.Type)
+                    {
+                        case ReviewType.TVShow:
+                            <MudTextField @bind-Value="review.Title"
+                                          For="() => review.Title"
+                                          Label="TV show name"
+                                          Variant="Variant.Outlined"
+                                          Immediate="true"
+                                          MaxLength="100" />
+                            break;
+
+                        case ReviewType.Episode:
+                            <div class="episode-row">
+                                <MudNumericField T="int?"
+                                                 @bind-Value="review.EpisodeNumber"
+                                                 Label="Episode no."
+                                                 Variant="Variant.Outlined"
+                                                 Min="1"
+                                                 HideSpinButtons="true"
+                                                 Immediate="true"
+                                                 Class="episode-number" />
+                                <MudTextField @bind-Value="review.Title"
+                                              For="() => review.Title"
+                                              Label="Episode name"
+                                              Variant="Variant.Outlined"
+                                              Immediate="true"
+                                              MaxLength="100"
+                                              Class="episode-name" />
+                            </div>
+                            break;
+
+                        default:
+                            <MudTextField @bind-Value="review.Title"
+                                          For="() => review.Title"
+                                          Label="Title"
+                                          Variant="Variant.Outlined"
+                                          Immediate="true"
+                                          MaxLength="100" />
+                            break;
+                    }
+
+                    <MudTextField T="string"
+                                  @bind-Value="review.Content"
+                                  Label="@(IsTvShow ? "Review (optional)" : "Review")"
+                                  Placeholder="What stayed with you?"
+                                  Variant="Variant.Outlined"
+                                  Lines="6"
+                                  AutoGrow="true"
+                                  MaxLines="16"
+                                  Immediate="true" />
+
+                    <div class="rating-field">
+                        <span class="field-label">@(IsTvShow ? "Rating (optional)" : "Rating")</span>
+                        <RatingInput @bind-Value="review.Rating" Label="Rating" />
+                    </div>
+                </section>
+
+                <section class="form-section visibility">
+                    <MudSwitch T="bool" @bind-Value="review.IsPublic" Color="Color.Secondary" Label="Public review" />
+                    <p class="helper">
+                        @(review.IsPublic
+                            ? "Anyone signed in can read it in Feed and Search."
+                            : "Only you can see it, in My reviews and Search.")
+                    </p>
+                </section>
+
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <MudAlert Severity="Severity.Error" Variant="Variant.Text">@errorMessage</MudAlert>
+                }
+
+                <div class="form-actions">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="Cancel">Cancel</MudButton>
+                    <MudButton ButtonType="ButtonType.Submit"
+                               Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               Disabled="isSaving">
+                        @(isSaving ? "Saving…" : IsEdit ? "Save changes" : "Save review")
+                    </MudButton>
                 </div>
             }
-        }
+        </EditForm>
 
-        @if (review.Type == ReviewType.Movie || review.Type == ReviewType.Custom)
-        {
-            <div class="form-group mb-3">
-                <label for="title" class="form-label">Title</label>
-                <InputText id="title" @bind-Value="review.Title" class="form-control" />
-            </div>
-
-            <div class="form-group mb-3">
-                <label for="content" class="form-label">Review</label>
-                <InputTextArea id="content" @bind-Value="review.Content" class="form-control" rows="5" />
-            </div>
-
-            <div class="form-group mb-3">
-                <label class="form-label d-block">Rating</label>
-                <StarRating @bind-Value="review.Rating" />
-            </div>
-        }
-        else if (review.Type == ReviewType.TVShow)
-        {
-            <div class="form-group mb-3">
-                <label for="tvShowName" class="form-label">TV Show Name</label>
-                <InputText id="tvShowName" @bind-Value="review.Title" class="form-control" />
-            </div>
-        }
-        else if (review.Type == ReviewType.Episode)
-        {
-            @if (!ReviewId.HasValue)
+        <aside class="preview" aria-label="Preview">
+            <span class="rc-overline">Preview</span>
+            @if (review.Type == ReviewType.None)
             {
-                <div class="form-group mb-3">
-                    <label for="tvShowSelect" class="form-label">TV Show</label>
-                    <InputSelect id="tvShowSelect" @bind-Value="review.ParentId" class="form-control">
-                        <option value="">Select a TV Show</option>
-                        @foreach (var tvShow in tvShows)
-                        {
-                            <option value="@tvShow.Id">@tvShow.Title</option>
-                        }
-                    </InputSelect>
-                </div>
+                <p class="preview-empty">Pick a type and your card will take shape here.</p>
             }
-
-            <div class="form-group mb-3">
-                <label for="episodeName" class="form-label">Episode Name</label>
-                <InputText id="episodeName" @bind-Value="review.Title" class="form-control" />
-            </div>
-
-            <div class="form-group mb-3">
-                <label for="episodeNumber" class="form-label">Episode Number</label>
-                <InputNumber id="episodeNumber" @bind-Value="review.EpisodeNumber" class="form-control" />
-            </div>
-
-            <div class="form-group mb-3">
-                <label for="episodeReview" class="form-label">Review</label>
-                <InputTextArea id="episodeReview" @bind-Value="review.Content" class="form-control" rows="5" />
-            </div>
-
-            <div class="form-group mb-3">
-                <label class="form-label d-block">Rating</label>
-                <StarRating @bind-Value="review.Rating" />
-            </div>
-        }
-
-        @if (!string.IsNullOrEmpty(errorMessage))
-        {
-            <div class="alert alert-danger mb-3">@errorMessage</div>
-        }
-
-        @if (review.Type != ReviewType.None)
-        {
-            <div class="form-group form-check mb-4">
-                <InputCheckbox id="isPublic" class="form-check-input" @bind-Value="review.IsPublic" />
-                <label for="isPublic" class="form-check-label">Make review public</label>
-            </div>
-
-            <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-primary" disabled="@isSaving">Save</button>
-                <button type="button" class="btn btn-secondary" @onclick="Cancel">Cancel</button>
-            </div>
-        }
-    </EditForm>
-</div>
+            else
+            {
+                <ReviewCard Model="PreviewModel" Interactive="false" />
+                <p class="preview-note">
+                    @(review.IsPublic ? "This is how others will see it in the Feed." : "Private — only you will see this card.")
+                </p>
+            }
+        </aside>
+    </div>
+}
 
 @code {
     [Parameter]
     public int? ReviewId { get; set; }
 
+    private static readonly (ReviewType Type, string Label, string Icon)[] typeOptions =
+    [
+        (ReviewType.Movie, "Movie", Icons.Material.Outlined.Movie),
+        (ReviewType.TVShow, "TV show", Icons.Material.Outlined.Tv),
+        (ReviewType.Episode, "Episode", Icons.Material.Outlined.PlaylistPlay),
+        (ReviewType.Custom, "Custom type", Icons.Material.Outlined.Category),
+    ];
+
     private ReviewFormModel review = new();
     private IReadOnlyList<ReviewTypeDto> customReviewTypes = [];
     private IReadOnlyList<TvShowOption> tvShows = [];
     private string? errorMessage;
+    private string username = "";
     private bool isSaving;
+    private bool loadFailed;
+
+    private bool IsEdit => ReviewId.HasValue;
+
+    private bool IsTvShow => review.Type == ReviewType.TVShow;
+
+    private string PreviewTypeName => review.Type switch
+    {
+        ReviewType.Movie => "Movie",
+        ReviewType.TVShow => "TV Show",
+        ReviewType.Episode => "Episode",
+        _ => customReviewTypes.FirstOrDefault(t => t.Id == review.CustomReviewTypeId)?.Name ?? "Custom",
+    };
+
+    private string PreviewTitle
+    {
+        get
+        {
+            var title = string.IsNullOrWhiteSpace(review.Title) ? "Untitled" : review.Title.Trim();
+            // Episodes are stored as "Episode N: Name"; show the same in the preview.
+            return review.Type == ReviewType.Episode && review.EpisodeNumber is int number
+                ? $"Episode {number}: {title}"
+                : title;
+        }
+    }
+
+    private ReviewCardModel PreviewModel => new(
+        review.Id ?? 0,
+        PreviewTitle,
+        ReviewCardMapper.ToKind(review.Type),
+        PreviewTypeName,
+        review.Rating,
+        review.Content,
+        string.IsNullOrEmpty(username) ? "you" : username,
+        DateTime.Today,
+        review.IsPublic);
 
     protected override async Task OnInitializedAsync()
     {
-        var userId = await CurrentUser.GetRequiredUserIdAsync();
-
-        if (ReviewId.HasValue)
+        try
         {
-            var existing = await ReviewService.GetForEditAsync(ReviewId.Value, userId);
-            if (existing is null)
+            var userId = await CurrentUser.GetRequiredUserIdAsync();
+            username = await CurrentUser.GetUsernameAsync() ?? "";
+
+            // Loaded in both modes: Add needs the picker, Edit needs the name for the preview badge.
+            customReviewTypes = await ReviewTypeService.GetMineAsync(userId);
+
+            if (ReviewId.HasValue)
             {
-                // Missing or owned by someone else: same redirect as a missing review.
-                NavigationManager.NavigateTo("/my-reviews");
+                var existing = await ReviewService.GetForEditAsync(ReviewId.Value, userId);
+                if (existing is null)
+                {
+                    // Missing or owned by someone else: same redirect as a missing review.
+                    NavigationManager.NavigateTo("/my-reviews");
+                    return;
+                }
+                review = existing;
                 return;
             }
-            review = existing;
-            return;
-        }
 
-        customReviewTypes = await ReviewTypeService.GetMineAsync(userId);
-        tvShows = await ReviewService.GetMyTvShowsAsync(userId);
+            tvShows = await ReviewService.GetMyTvShowsAsync(userId);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "[AddOrEditReview.OnInitializedAsync] Loading the form for review {ReviewId} failed", ReviewId);
+            loadFailed = true;
+        }
     }
 
     private void OnTypeChanged(ReviewType type)
