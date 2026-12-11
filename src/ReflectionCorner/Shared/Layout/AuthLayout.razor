@@ -1,0 +1,15 @@
+@inherits LayoutComponentBase
+
+<AppProviders>
+    <div class="auth">
+        <header class="auth-header">
+            <BrandLogo Href="/" Large="true" />
+        </header>
+
+        <main class="auth-main">
+            @Body
+        </main>
+
+        <footer class="auth-footer">© @DateTime.Now.Year Reflection Corner</footer>
+    </div>
+</AppProviders>

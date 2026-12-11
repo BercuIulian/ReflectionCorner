@@ -1,7 +1,9 @@
-﻿<CascadingAuthenticationState>
+﻿@inject ThemeState ThemeState
+
+<CascadingAuthenticationState>
     <Router AppAssembly="@typeof(App).Assembly">
         <Found Context="routeData">
-            <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+            <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(AppLayout)">
                 <NotAuthorized>
                     <RedirectToLogin />
                 </NotAuthorized>
@@ -9,10 +11,27 @@
             <FocusOnNavigate RouteData="@routeData" Selector="h1" />
         </Found>
         <NotFound>
-            <PageTitle>Not found</PageTitle>
-            <LayoutView Layout="@typeof(MainLayout)">
-                <p role="alert">Sorry, there's nothing at this address.</p>
+            <PageTitle>Not found · Reflection Corner</PageTitle>
+            <LayoutView Layout="@typeof(PublicLayout)">
+                <div class="rc-not-found" role="alert">
+                    <span class="rc-overline">404</span>
+                    <MudText Typo="Typo.h2" Class="mt-3 mb-3">This page isn’t in the journal.</MudText>
+                    <MudText Typo="Typo.subtitle1" Class="rc-text-secondary">The link may be old, or the page was moved.</MudText>
+                    <MudButton Href="/" Variant="Variant.Filled" Color="Color.Primary" Class="mt-8">Back to the start</MudButton>
+                </div>
             </LayoutView>
         </NotFound>
     </Router>
 </CascadingAuthenticationState>
+
+@code {
+    /// <summary>Theme from the "rc-theme" cookie, passed in by _Host.cshtml.</summary>
+    [Parameter]
+    public bool InitialDarkMode { get; set; }
+
+    protected override void OnInitialized()
+    {
+        // Before the first render, so prerendering already uses the stored palette.
+        ThemeState.Initialize(InitialDarkMode);
+    }
+}

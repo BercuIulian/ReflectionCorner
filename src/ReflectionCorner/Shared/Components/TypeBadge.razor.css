@@ -1,0 +1,36 @@
+.type-badge {
+    display: inline-flex;
+    align-items: center;
+    max-width: 180px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.kind-movie {
+    background-color: var(--rc-accent-soft);
+    color: var(--rc-accent-on-soft);
+}
+
+.kind-tvshow {
+    background-color: var(--rc-sunken);
+    color: var(--mud-palette-text-secondary);
+}
+
+.kind-episode {
+    border-color: var(--rc-border-strong);
+    color: var(--mud-palette-text-secondary);
+}
+
+.kind-custom {
+    background-color: var(--rc-success-soft);
+    color: var(--mud-palette-success);
+}

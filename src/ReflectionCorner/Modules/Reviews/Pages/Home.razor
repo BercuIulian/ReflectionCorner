@@ -1,0 +1,179 @@
+@page "/home"
+@using ReflectionCorner.Modules.Reviews.Components
+@using ReflectionCorner.Modules.Reviews.Services
+@attribute [Authorize]
+@inject ILogger<Home> Logger
+@inject IReviewService ReviewService
+@inject ICurrentUser CurrentUser
+@inject NavigationManager NavigationManager
+@inject ISnackbar Snackbar
+
+<PageTitle>Home · Reflection Corner</PageTitle>
+
+<PageHeader Overline="@DateTime.Now.ToString("dddd, MMMM d")"
+            Title="@Greeting"
+            Description="A quiet look at what you've written and what others are sharing.">
+    <Actions>
+        <MudButton Href="/add-review"
+                   Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   StartIcon="@Icons.Material.Filled.Add">
+            New review
+        </MudButton>
+    </Actions>
+</PageHeader>
+
+@if (isLoading)
+{
+    <div class="stats">
+        @for (var i = 0; i < 3; i++)
+        {
+            <div class="stat rc-surface">
+                <MudSkeleton Width="60%" />
+                <MudSkeleton Width="40%" Height="44px" />
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="stats">
+        <div class="stat rc-surface">
+            <span class="stat-label">Reviews written</span>
+            <span class="stat-value">@mine.Count</span>
+        </div>
+        <div class="stat rc-surface">
+            <span class="stat-label">Average rating</span>
+            @if (AverageRating is double average)
+            {
+                <span class="stat-value">@average.ToString("0.0")</span>
+                <RatingStars Value="@((int)Math.Round(average, MidpointRounding.AwayFromZero))" />
+            }
+            else
+            {
+                <span class="stat-value">—</span>
+            }
+        </div>
+        <div class="stat rc-surface">
+            <span class="stat-label">Public / Private</span>
+            <span class="stat-value">@PublicCount <span class="stat-separator">/</span> @(mine.Count - PublicCount)</span>
+        </div>
+    </div>
+
+    <section class="home-section" aria-labelledby="latest-title">
+        <div class="section-head">
+            <h2 id="latest-title" class="section-title">Your latest</h2>
+            @if (mine.Count > 0)
+            {
+                <a href="/my-reviews" class="section-link">All my reviews →</a>
+            }
+        </div>
+
+        @if (mine.Count == 0)
+        {
+            <EmptyState Icon="@Icons.Material.Outlined.MenuBook"
+                        Title="Nothing written yet"
+                        Body="Your newest reviews will show up here."
+                        ActionText="Write your first review"
+                        ActionHref="/add-review" />
+        }
+        else
+        {
+            <div class="rc-grid-3">
+                @foreach (var review in mine.Take(SectionSize))
+                {
+                    <ReviewCard Model="review.ToCard()" Variant="ReviewCardVariant.Mine" ShowActions="false" />
+                }
+            </div>
+        }
+    </section>
+
+    @if (community.Count > 0)
+    {
+        <section class="home-section" aria-labelledby="community-title">
+            <div class="section-head">
+                <h2 id="community-title" class="section-title">From the community</h2>
+                <a href="/latest" class="section-link">Open the feed →</a>
+            </div>
+            <div class="rc-grid-3">
+                @foreach (var review in community)
+                {
+                    <ReviewCard Model="review.ToCard()" />
+                }
+            </div>
+        </section>
+    }
+}
+
+@code {
+    private const int SectionSize = 3;
+
+    private IReadOnlyList<ReviewListItem> mine = [];
+    private IReadOnlyList<ReviewListItem> community = [];
+    private string username = "";
+    private bool isLoading = true;
+
+    [SupplyParameterFromQuery(Name = "loggedIn")]
+    public bool LoggedIn { get; set; }
+
+    private string Greeting
+    {
+        get
+        {
+            var hour = DateTime.Now.Hour;
+            var partOfDay = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
+            return string.IsNullOrEmpty(username)
+                ? $"Good {partOfDay}."
+                : $"Good {partOfDay}, {username}.";
+        }
+    }
+
+    private double? AverageRating
+    {
+        get
+        {
+            var ratings = mine.Where(r => r.Rating is > 0).Select(r => r.Rating!.Value).ToList();
+            return ratings.Count == 0 ? null : ratings.Average();
+        }
+    }
+
+    private int PublicCount => mine.Count(r => r.IsPublic);
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var userId = await CurrentUser.GetRequiredUserIdAsync();
+            username = await CurrentUser.GetUsernameAsync() ?? "";
+
+            // GetMineAsync returns newest first, so the first items are "your latest".
+            mine = await ReviewService.GetMineAsync(userId);
+
+            // Ask for a few extra so the section still fills up after leaving out your own reviews.
+            var latest = await ReviewService.GetLatestAsync("", "newest", SectionSize * 3);
+            community = latest
+                .Where(r => !string.Equals(r.Username, username, StringComparison.OrdinalIgnoreCase))
+                .Take(SectionSize)
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "[Home.OnInitializedAsync] Failed to load journal data");
+            Snackbar.Add("We couldn't load your journal right now.", Severity.Error);
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        // Set by /account/complete-login; shown once, then removed from the address bar.
+        if (firstRender && LoggedIn)
+        {
+            Snackbar.Add("Logged in successfully!", Severity.Success);
+            NavigationManager.NavigateTo("/home", replace: true);
+        }
+    }
+}

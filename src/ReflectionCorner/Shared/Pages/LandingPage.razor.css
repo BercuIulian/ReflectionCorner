@@ -1,0 +1,140 @@
+.hero {
+    max-width: var(--rc-content-width);
+    margin: 0 auto;
+    padding: 96px 24px 112px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    align-items: center;
+    gap: 80px;
+}
+
+.hero-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.hero-title {
+    margin: 0;
+    max-width: 560px;
+    font-family: var(--rc-font-serif);
+    font-size: 64px;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--mud-palette-text-primary);
+}
+
+.hero-lead {
+    margin: 0;
+    max-width: 520px;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--mud-palette-text-secondary);
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 12px;
+}
+
+.hero-preview {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.preview-card {
+    width: 352px;
+}
+
+.preview-card-back {
+    transform: rotate(2deg);
+}
+
+.preview-card-front {
+    margin-top: -28px;
+    margin-right: 24px;
+    transform: rotate(-3deg);
+}
+
+.how {
+    background-color: var(--mud-palette-surface);
+}
+
+.how-inner {
+    max-width: var(--rc-content-width);
+    margin: 0 auto;
+    padding: 72px 24px 96px;
+}
+
+.how-title {
+    margin: 0 0 40px;
+    font-family: var(--rc-font-serif);
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--mud-palette-text-primary);
+}
+
+.steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px;
+}
+
+.step {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rc-border-strong);
+}
+
+.step-number {
+    font-family: var(--rc-font-serif);
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--mud-palette-secondary);
+}
+
+.step-title {
+    margin: 0;
+    font-family: var(--rc-font-serif);
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--mud-palette-text-primary);
+}
+
+.step-text {
+    margin: 0;
+    max-width: 340px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--mud-palette-text-secondary);
+}
+
+@media (max-width: 960px) {
+    .hero {
+        grid-template-columns: 1fr;
+        gap: 48px;
+        padding-top: 56px;
+    }
+
+    .hero-title {
+        font-size: 48px;
+    }
+
+    .hero-preview {
+        align-items: center;
+    }
+
+    .steps {
+        grid-template-columns: 1fr;
+    }
+}

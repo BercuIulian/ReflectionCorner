@@ -1,0 +1,39 @@
+.page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 32px;
+}
+
+.page-header-text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.page-title {
+    margin: 0;
+    font-family: var(--rc-font-serif);
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--mud-palette-text-primary);
+}
+
+.page-description {
+    margin: 0;
+    max-width: 640px;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--mud-palette-text-secondary);
+}
+
+.page-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}

@@ -1,0 +1,35 @@
+.public {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.public-header {
+    width: 100%;
+    max-width: var(--rc-content-width);
+    margin: 0 auto;
+    padding: 0 24px;
+    height: 80px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.public-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.public-main {
+    flex: 1;
+}
+
+.public-footer {
+    border-top: 1px solid var(--mud-palette-lines-default);
+    padding: 24px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--mud-palette-text-disabled);
+}

@@ -1,0 +1,21 @@
+@inherits LayoutComponentBase
+
+<AppProviders>
+    <div class="public">
+        <header class="public-header">
+            <BrandLogo Href="/" Large="true" />
+            <nav class="public-actions" aria-label="Account">
+                <MudButton Href="/login" Variant="Variant.Text" Color="Color.Primary" Size="Size.Small">Log in</MudButton>
+                <MudButton Href="/signup" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small">Start your journal</MudButton>
+            </nav>
+        </header>
+
+        <main class="public-main">
+            @Body
+        </main>
+
+        <footer class="public-footer">
+            <span>© @DateTime.Now.Year Reflection Corner · a quiet place for your thoughts</span>
+        </footer>
+    </div>
+</AppProviders>
