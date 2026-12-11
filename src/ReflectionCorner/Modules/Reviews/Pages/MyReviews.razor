@@ -1,8 +1,10 @@
 ﻿@page "/my-reviews"
+@using ReflectionCorner.Modules.Accounts.Services
 @using ReflectionCorner.Modules.Reviews.Components
 @using ReflectionCorner.Modules.Reviews.Services
 @attribute [Authorize]
 @inject IReviewService ReviewService
+@inject IAccountService AccountService
 @inject ICurrentUser CurrentUser
 @inject NavigationManager NavigationManager
 @inject IDialogService DialogService
@@ -21,6 +23,16 @@
         </MudButton>
     </Actions>
 </PageHeader>
+
+@if (!isLoading && !journalShared)
+{
+    <div class="journal-hidden">
+        <MudAlert Severity="Severity.Info" Variant="Variant.Text">
+            Your journal is hidden, so nobody else sees your reviews — not even the public ones.
+            <MudLink Href="/edit-profile" Typo="Typo.body2" Underline="Underline.Always">Share it again</MudLink>
+        </MudAlert>
+    </div>
+}
 
 @if (isLoading)
 {
@@ -139,6 +151,8 @@ else
     private IReadOnlyList<ReviewCardModel> reviews = [];
     private bool isLoading = true;
     private bool loadFailed;
+    // Profile-level switch: when off, even public reviews are hidden from others.
+    private bool journalShared = true;
     private int visibleCount = PageSize;
 
     private string? titleFilter;
@@ -189,6 +203,7 @@ else
         try
         {
             var userId = await CurrentUser.GetRequiredUserIdAsync();
+            journalShared = (await AccountService.GetProfileAsync(userId))?.IsPublic ?? true;
             var items = await ReviewService.GetMineAsync(userId);
             reviews = items.Select(item => item.ToCard()).ToList();
             loadFailed = false;

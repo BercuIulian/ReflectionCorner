@@ -1,5 +1,6 @@
 ﻿@page "/add-review"
 @page "/edit-review/{ReviewId:int}"
+@using ReflectionCorner.Modules.Accounts.Services
 @using ReflectionCorner.Modules.Reviews.Components
 @using ReflectionCorner.Modules.Reviews.Services
 @using ReflectionCorner.Modules.ReviewTypes.Services
@@ -7,6 +8,7 @@
 @inject ILogger<AddOrEditReview> Logger
 @inject IReviewService ReviewService
 @inject IReviewTypeService ReviewTypeService
+@inject IAccountService AccountService
 @inject ICurrentUser CurrentUser
 @inject NavigationManager NavigationManager
 @inject ISnackbar Snackbar
@@ -166,9 +168,11 @@ else
                 <section class="form-section visibility">
                     <MudSwitch T="bool" @bind-Value="review.IsPublic" Color="Color.Secondary" Label="Public review" />
                     <p class="helper">
-                        @(review.IsPublic
-                            ? "Anyone signed in can read it in Feed and Search."
-                            : "Only you can see it, in My reviews and Search.")
+                        @(!review.IsPublic
+                            ? "Only you can see it, in My reviews and Search."
+                            : journalShared
+                                ? "Anyone signed in can read it in Feed and Search."
+                                : "Your journal is hidden, so others won't see it until you share your journal again from your profile.")
                     </p>
                 </section>
 
@@ -199,7 +203,11 @@ else
             {
                 <ReviewCard Model="PreviewModel" Interactive="false" />
                 <p class="preview-note">
-                    @(review.IsPublic ? "This is how others will see it in the Feed." : "Private — only you will see this card.")
+                    @(!review.IsPublic
+                        ? "Private — only you will see this card."
+                        : journalShared
+                            ? "This is how others will see it in the Feed."
+                            : "Hidden for now — your journal isn't shared.")
                 </p>
             }
         </aside>
@@ -225,6 +233,8 @@ else
     private string username = "";
     private bool isSaving;
     private bool loadFailed;
+    // Profile-level switch: when off, even public reviews are hidden from others.
+    private bool journalShared = true;
 
     private bool IsEdit => ReviewId.HasValue;
 
@@ -267,6 +277,7 @@ else
         {
             var userId = await CurrentUser.GetRequiredUserIdAsync();
             username = await CurrentUser.GetUsernameAsync() ?? "";
+            journalShared = (await AccountService.GetProfileAsync(userId))?.IsPublic ?? true;
 
             // Loaded in both modes: Add needs the picker, Edit needs the name for the preview badge.
             customReviewTypes = await ReviewTypeService.GetMineAsync(userId);

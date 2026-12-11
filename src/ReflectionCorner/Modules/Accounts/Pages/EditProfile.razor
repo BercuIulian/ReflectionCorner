@@ -7,58 +7,81 @@
 @inject NavigationManager NavigationManager
 @inject ISnackbar Snackbar
 
-<div class="container mt-5">
-    <div class="profile-card">
-        <h2 class="card-title text-center mb-4">Edit Profile</h2>
+<PageTitle>Edit profile · Reflection Corner</PageTitle>
 
-        @if (user is null)
-        {
-            <p class="text-center">Loading...</p>
-        }
-        else
-        {
-        <EditForm Model="@user" OnValidSubmit="HandleValidSubmit">
+<div class="edit-profile">
+<PageHeader Overline="Your profile"
+            Title="Edit profile"
+            Description="Your name, how to reach you and whether your journal is shared." />
+
+<div class="edit-card rc-surface">
+    @if (user is null)
+    {
+        <div class="loading">
+            <MudSkeleton Height="56px" />
+            <MudSkeleton Height="56px" />
+            <MudSkeleton Height="56px" Width="60%" />
+        </div>
+    }
+    else
+    {
+        <EditForm Model="@user" OnValidSubmit="HandleValidSubmit" class="edit-form">
             <DataAnnotationsValidator />
-            <ValidationSummary class="mb-3 text-danger" />
 
-            <div class="form-group">
-                <label for="firstName" class="form-label">First Name</label>
-                <InputText id="firstName" @bind-Value="user.FirstName" class="form-control" />
+            <div class="name-row">
+                <MudTextField T="string"
+                              @bind-Value="user.FirstName"
+                              For="() => user.FirstName"
+                              Label="First name"
+                              Variant="Variant.Outlined"
+                              MaxLength="50" />
+                <MudTextField T="string"
+                              @bind-Value="user.LastName"
+                              For="() => user.LastName"
+                              Label="Last name"
+                              Variant="Variant.Outlined"
+                              MaxLength="50" />
             </div>
 
-            <div class="form-group">
-                <label for="lastName" class="form-label">Last Name</label>
-                <InputText id="lastName" @bind-Value="user.LastName" class="form-control" />
+            <MudTextField T="string"
+                          @bind-Value="user.Contact"
+                          For="() => user.Contact"
+                          Label="Contact"
+                          Variant="Variant.Outlined"
+                          MaxLength="20" />
+
+            <div class="visibility">
+                <MudSwitch T="bool" @bind-Value="user.IsPublic" Color="Color.Secondary" Label="Share my journal" />
+                <p class="helper">
+                    @(user.IsPublic
+                        ? "Your public reviews appear in Feed and Search. Private reviews stay private."
+                        : "All your reviews are hidden from others, even the public ones. Turn it back on to share them again.")
+                </p>
             </div>
 
-            <div class="form-group">
-                <label for="contact" class="form-label">Contact</label>
-                <InputText id="contact" @bind-Value="user.Contact" class="form-control" />
-            </div>
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <MudAlert Severity="Severity.Error" Variant="Variant.Text">@errorMessage</MudAlert>
+            }
 
-            <div class="form-check mb-4">
-                <InputCheckbox id="isPublic" @bind-Value="user.IsPublic" class="form-check-input" />
-                <label for="isPublic" class="form-check-label">Make profile public</label>
-            </div>
-
-            <div class="d-flex gap-2 justify-content-end">
-                <button type="submit" class="btn btn-primary">Save Changes</button>
-                <button type="button" class="btn btn-secondary" @onclick="CancelEdit">Cancel</button>
+            <div class="form-actions">
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="CancelEdit" Disabled="isSaving">
+                    Cancel
+                </MudButton>
+                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="isSaving">
+                    @(isSaving ? "Saving…" : "Save changes")
+                </MudButton>
             </div>
         </EditForm>
-        }
-        @if (!string.IsNullOrEmpty(errorMessage))
-        {
-            <div class="alert alert-danger mt-3">@errorMessage</div>
-        }
-    </div>
+    }
 </div>
-
+</div>
 
 @code {
     // Edits a detached copy: Cancel simply discards it, nothing leaks into other pages.
     private UpdateProfileRequest? user;
     private string? errorMessage;
+    private bool isSaving;
 
     protected override async Task OnInitializedAsync()
     {
@@ -84,6 +107,7 @@
     private async Task HandleValidSubmit()
     {
         errorMessage = null;
+        isSaving = true;
         AccountResult result;
         try
         {
@@ -94,6 +118,10 @@
         {
             Logger.LogError(ex, "[EditProfile.HandleValidSubmit] Profile update failed unexpectedly");
             result = AccountResult.Failure("Your profile could not be saved. Please try again.");
+        }
+        finally
+        {
+            isSaving = false;
         }
 
         if (!result.Succeeded)

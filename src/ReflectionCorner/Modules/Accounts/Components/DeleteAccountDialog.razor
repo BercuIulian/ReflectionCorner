@@ -3,37 +3,55 @@
 @inject IAccountService AccountService
 @inject ICurrentUser CurrentUser
 
-<MudDialog>
-    <TitleContent>Delete Profile</TitleContent>
+<MudDialog Class="rc-dialog">
     <DialogContent>
+        <div class="delete-body">
         @if (!passwordVerified)
         {
-            <MudTextField @bind-Value="password"
-                          Label="Enter your password to confirm:"
-                          InputType="InputType.Password"
-                          Variant="Variant.Outlined"
-                          Immediate="true"
-                          FullWidth="true" />
-            @if (!string.IsNullOrEmpty(errorMessage))
-            {
-                <MudAlert Severity="Severity.Error" Dense="true" Class="mt-2">@errorMessage</MudAlert>
-            }
+            <MudText Typo="Typo.body1" Class="rc-text-secondary">
+                Enter your password to continue.
+            </MudText>
+            <form class="password-form" @onsubmit="VerifyAsync" @onsubmit:preventDefault="true">
+                <MudTextField @bind-Value="password"
+                              Label="Password"
+                              InputType="InputType.Password"
+                              Variant="Variant.Outlined"
+                              Immediate="true"
+                              AutoFocus="true"
+                              FullWidth="true" />
+            </form>
         }
         else
         {
-            <MudText>This action will permanently delete your account and all associated data.</MudText>
-            <MudText Class="mt-2">Press <b>Confirm</b> to proceed or <b>Cancel</b> to abort.</MudText>
+            <MudText Typo="Typo.body1" Class="rc-text-secondary">
+                This permanently deletes your account, your reviews and your review types. This can't be undone.
+            </MudText>
         }
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <MudAlert Severity="Severity.Error" Variant="Variant.Text" Dense="true" Class="dialog-error">
+                @errorMessage
+            </MudAlert>
+        }
+        </div>
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="Cancel">Cancel</MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Disabled="busy" OnClick="Cancel">Cancel</MudButton>
         @if (!passwordVerified)
         {
-            <MudButton Color="Color.Primary" Variant="Variant.Filled" Disabled="busy" OnClick="VerifyAsync">Verify</MudButton>
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       Disabled="@(busy || string.IsNullOrEmpty(password))"
+                       OnClick="VerifyAsync">
+                @(busy ? "Checking…" : "Continue")
+            </MudButton>
         }
         else
         {
-            <MudButton Color="Color.Error" Variant="Variant.Filled" Disabled="busy" OnClick="ConfirmAsync">Confirm</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Error" Disabled="busy" OnClick="ConfirmAsync">
+                @(busy ? "Deleting…" : "Delete my account")
+            </MudButton>
         }
     </DialogActions>
 </MudDialog>
@@ -49,6 +67,9 @@
 
     private async Task VerifyAsync()
     {
+        if (busy || string.IsNullOrEmpty(password))
+            return;
+
         busy = true;
         errorMessage = null;
         try
