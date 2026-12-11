@@ -88,6 +88,7 @@ Reuse these shared pieces instead of building new ones:
 |------|----------|
 | Who can see which reviews (review public **and** author's journal shared) | `Modules/Reviews/Models/ReviewQueryExtensions.cs` (`VisibleTo`, `PublicOnly`) |
 | Rename a review type (owner only, unique name per user) | `ReviewTypeService.UpdateAsync` |
+| Search ignores case and diacritics; the type filter also accepts small typos (matched in memory over visible reviews) | `Modules/Search/Services/SearchText.cs`, `SearchService` |
 | Review validation per type, episode title format `Episode N: Name` | `ReviewService.SaveAsync` |
 | Only owners can edit/delete reviews and review types | `ReviewService`, `ReviewTypeService` |
 | Review type in use cannot be deleted | `ReviewTypeService.DeleteAsync` |
