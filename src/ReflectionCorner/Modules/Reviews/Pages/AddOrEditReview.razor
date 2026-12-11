@@ -64,7 +64,9 @@ else
                                        Label="Custom type"
                                        Placeholder="Select a custom type"
                                        Variant="Variant.Outlined"
-                                       AnchorOrigin="Origin.BottomCenter">
+                                       Dense="true"
+                                       AnchorOrigin="Origin.BottomLeft"
+                                       TransformOrigin="Origin.TopLeft">
                                 @foreach (var customType in customReviewTypes)
                                 {
                                     <MudSelectItem T="int?" Value="@((int?)customType.Id)">@customType.Name</MudSelectItem>
@@ -88,7 +90,9 @@ else
                                        Label="TV show"
                                        Placeholder="Select a TV show"
                                        Variant="Variant.Outlined"
-                                       AnchorOrigin="Origin.BottomCenter">
+                                       Dense="true"
+                                       AnchorOrigin="Origin.BottomLeft"
+                                       TransformOrigin="Origin.TopLeft">
                                 @foreach (var tvShow in tvShows)
                                 {
                                     <MudSelectItem T="int?" Value="@((int?)tvShow.Id)">@tvShow.Title</MudSelectItem>

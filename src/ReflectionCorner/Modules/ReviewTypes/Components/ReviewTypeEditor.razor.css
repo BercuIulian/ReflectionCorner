@@ -1,0 +1,25 @@
+.type-editor {
+    height: 100%;
+    box-sizing: border-box;
+    padding: 20px 24px 16px;
+    background-color: var(--mud-palette-surface);
+    border: 1px solid var(--mud-palette-primary);
+    border-radius: var(--rc-radius-md);
+    box-shadow: var(--rc-shadow-card);
+}
+
+    .type-editor ::deep .editor-form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .type-editor ::deep .mud-input-control {
+        margin: 0;
+    }
+
+.editor-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
