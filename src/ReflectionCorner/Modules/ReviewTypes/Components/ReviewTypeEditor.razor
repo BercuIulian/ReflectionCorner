@@ -1,0 +1,57 @@
+@using ReflectionCorner.Modules.ReviewTypes.Models
+
+<div class="type-editor">
+    <EditForm Model="@form" OnValidSubmit="Submit" class="editor-form">
+        <DataAnnotationsValidator />
+
+        <MudTextField T="string"
+                      @bind-Value="form.Name"
+                      For="() => form.Name"
+                      Label="@Label"
+                      Placeholder="e.g. Books"
+                      Variant="Variant.Outlined"
+                      Immediate="true"
+                      Counter="50"
+                      MaxLength="50"
+                      AutoFocus="true" />
+
+        <div class="editor-actions">
+            <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="OnCancel" Disabled="Busy">
+                Cancel
+            </MudButton>
+            <MudButton ButtonType="ButtonType.Submit"
+                       Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       Size="Size.Small"
+                       Disabled="Busy">
+                @(Busy ? "Saving…" : SaveText)
+            </MudButton>
+        </div>
+    </EditForm>
+</div>
+
+@code {
+    private readonly UpdateReviewTypeRequest form = new();
+
+    [Parameter]
+    public string? InitialName { get; set; }
+
+    [Parameter]
+    public string Label { get; set; } = "Name";
+
+    [Parameter]
+    public string SaveText { get; set; } = "Save";
+
+    [Parameter]
+    public bool Busy { get; set; }
+
+    [Parameter]
+    public EventCallback<string> OnSave { get; set; }
+
+    [Parameter]
+    public EventCallback OnCancel { get; set; }
+
+    protected override void OnInitialized() => form.Name = InitialName ?? "";
+
+    private Task Submit() => OnSave.InvokeAsync(form.Name);
+}

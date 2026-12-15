@@ -8,5 +8,8 @@ public interface ISearchService
     /// Reviews visible to <paramref name="currentUserId"/> matching every filled criterion, newest first.
     /// Returns an empty list when no criterion is filled.
     /// </summary>
-    Task<List<SearchResult>> SearchReviewsAsync(SearchCriteria criteria, int currentUserId, CancellationToken ct = default);
-}
+    /// <remarks>
+    /// Title and author ignore case and diacritics; the type also accepts small typos
+    /// (see <see cref="SearchText"/>).
+    /// </remarks>
+    Task<List<SearchResult>> SearchReviewsAsync(SearchCriteria criteria, int currentUserId, CancellationToken ct = default);}

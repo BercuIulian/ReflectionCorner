@@ -1,0 +1,40 @@
+<section class="empty-state">
+    <MudIcon Icon="@Icon" Class="empty-icon" />
+    <h2 class="empty-title">@Title</h2>
+    @if (!string.IsNullOrWhiteSpace(Body))
+    {
+        <p class="empty-body">@Body</p>
+    }
+    @if (!string.IsNullOrWhiteSpace(ActionText))
+    {
+        @if (!string.IsNullOrWhiteSpace(ActionHref))
+        {
+            <MudButton Href="@ActionHref" Variant="Variant.Filled" Color="Color.Primary" Class="mt-4">@ActionText</MudButton>
+        }
+        else
+        {
+            <MudButton OnClick="OnAction" Variant="Variant.Outlined" Color="Color.Primary" Class="mt-4">@ActionText</MudButton>
+        }
+    }
+</section>
+
+@code {
+    [Parameter]
+    public string Icon { get; set; } = Icons.Material.Outlined.MenuBook;
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    public string? Body { get; set; }
+
+    [Parameter]
+    public string? ActionText { get; set; }
+
+    /// <summary>When set, the action is a link; otherwise <see cref="OnAction"/> is raised.</summary>
+    [Parameter]
+    public string? ActionHref { get; set; }
+
+    [Parameter]
+    public EventCallback OnAction { get; set; }
+}

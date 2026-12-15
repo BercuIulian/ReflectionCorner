@@ -15,6 +15,14 @@ public sealed class CreateReviewTypeRequest
     public string? Description { get; set; }
 }
 
+/// <summary>Edit form for a custom review type (only the name can change).</summary>
+public sealed class UpdateReviewTypeRequest
+{
+    [Required]
+    [StringLength(50)]
+    public string Name { get; set; } = "";
+}
+
 /// <summary>Outcome of a review type operation; <see cref="Error"/> is a user-facing message.</summary>
 public sealed record ReviewTypeResult(bool Succeeded, string? Error = null)
 {

@@ -1,0 +1,26 @@
+<span class="type-badge @KindClass">@Label</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public ReviewCardKind Kind { get; set; }
+
+    /// <summary>Text to show; defaults to the kind name (custom types pass their own name).</summary>
+    [Parameter]
+    public string? Text { get; set; }
+
+    private string Label => !string.IsNullOrWhiteSpace(Text) ? Text : Kind switch
+    {
+        ReviewCardKind.Movie => "Movie",
+        ReviewCardKind.TvShow => "TV show",
+        ReviewCardKind.Episode => "Episode",
+        _ => "Custom",
+    };
+
+    private string KindClass => Kind switch
+    {
+        ReviewCardKind.Movie => "kind-movie",
+        ReviewCardKind.TvShow => "kind-tvshow",
+        ReviewCardKind.Episode => "kind-episode",
+        _ => "kind-custom",
+    };
+}

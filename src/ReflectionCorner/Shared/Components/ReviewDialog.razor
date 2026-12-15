@@ -1,0 +1,64 @@
+<MudDialog Class="rc-dialog review-dialog">
+    <TitleContent>
+        <div class="dialog-head">
+            <div class="dialog-top">
+                <TypeBadge Kind="Model.Kind" Text="@Model.TypeName" />
+                @if (Model.Rating is > 0)
+                {
+                    <RatingStars Value="Model.Rating" />
+                }
+            </div>
+            <h2 class="dialog-title">@Model.Title</h2>
+            <div class="dialog-meta">
+                @if (Variant == ReviewCardVariant.Mine)
+                {
+                    <span class="dot @(Model.IsPublic == true ? "public" : "private")"></span>
+                    <span>@(Model.IsPublic == true ? "Public" : "Private") · @Model.CreatedAt.ToString("MMMM d, yyyy")</span>
+                }
+                else
+                {
+                    <span>by <strong>@Model.Author</strong> · @Model.CreatedAt.ToString("MMMM d, yyyy")</span>
+                }
+            </div>
+        </div>
+    </TitleContent>
+    <DialogContent>
+        <p class="dialog-text">@Model.Excerpt</p>
+    </DialogContent>
+    <DialogActions>
+        @if (Variant == ReviewCardVariant.Mine && ShowActions)
+        {
+            <MudButton Variant="MudBlazor.Variant.Text" Color="Color.Error" OnClick="Delete">Delete</MudButton>
+            <MudSpacer />
+            <MudButton Variant="MudBlazor.Variant.Outlined" Color="Color.Primary" OnClick="Close">Close</MudButton>
+            <MudButton Variant="MudBlazor.Variant.Filled" Color="Color.Primary" OnClick="Edit">Edit</MudButton>
+        }
+        else
+        {
+            <MudButton Variant="MudBlazor.Variant.Filled" Color="Color.Primary" OnClick="Close">Close</MudButton>
+        }
+    </DialogActions>
+</MudDialog>
+
+@code {
+    public const string EditAction = "edit";
+    public const string DeleteAction = "delete";
+
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public ReviewCardModel Model { get; set; } = default!;
+
+    [Parameter]
+    public ReviewCardVariant Variant { get; set; } = ReviewCardVariant.Feed;
+
+    [Parameter]
+    public bool ShowActions { get; set; }
+
+    private void Close() => MudDialog.Cancel();
+
+    private void Edit() => MudDialog.Close(DialogResult.Ok(EditAction));
+
+    private void Delete() => MudDialog.Close(DialogResult.Ok(DeleteAction));
+}

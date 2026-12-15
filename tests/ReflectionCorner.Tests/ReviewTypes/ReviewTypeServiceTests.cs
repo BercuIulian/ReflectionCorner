@@ -59,6 +59,54 @@ public sealed class ReviewTypeServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Update_OwnType_RenamesAndTrims()
+    {
+        await _service.CreateAsync(_aliceId, Request("Books"));
+        var id = (await _service.GetMineAsync(_aliceId)).Single().Id;
+
+        var result = await _service.UpdateAsync(id, _aliceId, new UpdateReviewTypeRequest { Name = "  Novels " });
+
+        Assert.True(result.Succeeded);
+        Assert.Equal("Novels", (await _service.GetMineAsync(_aliceId)).Single().Name);
+    }
+
+    [Fact]
+    public async Task Update_ChangingOnlyCase_IsAllowed()
+    {
+        await _service.CreateAsync(_aliceId, Request("books"));
+        var id = (await _service.GetMineAsync(_aliceId)).Single().Id;
+
+        Assert.True((await _service.UpdateAsync(id, _aliceId, new UpdateReviewTypeRequest { Name = "Books" })).Succeeded);
+        Assert.Equal("Books", (await _service.GetMineAsync(_aliceId)).Single().Name);
+    }
+
+    [Fact]
+    public async Task Update_ToNameOfAnotherOwnType_IsRejected()
+    {
+        await _service.CreateAsync(_aliceId, Request("Books"));
+        await _service.CreateAsync(_aliceId, Request("Podcasts"));
+        var podcastsId = (await _service.GetMineAsync(_aliceId)).Single(t => t.Name == "Podcasts").Id;
+
+        var result = await _service.UpdateAsync(podcastsId, _aliceId, new UpdateReviewTypeRequest { Name = "BOOKS" });
+
+        Assert.False(result.Succeeded);
+        Assert.Equal(ReviewTypeService.DuplicateName, result.Error);
+    }
+
+    [Fact]
+    public async Task Update_OtherUsersType_IsRejected()
+    {
+        await _service.CreateAsync(_aliceId, Request("Books"));
+        var id = (await _service.GetMineAsync(_aliceId)).Single().Id;
+
+        var result = await _service.UpdateAsync(id, _bobId, new UpdateReviewTypeRequest { Name = "Hacked" });
+
+        Assert.False(result.Succeeded);
+        Assert.Equal(ReviewTypeService.NotFound, result.Error);
+        Assert.Equal("Books", (await _service.GetMineAsync(_aliceId)).Single().Name);
+    }
+
+    [Fact]
     public async Task Delete_OwnUnusedType_Succeeds()
     {
         await _service.CreateAsync(_aliceId, Request("Books"));

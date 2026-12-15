@@ -1,0 +1,53 @@
+.type-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 24px;
+    background-color: var(--mud-palette-surface);
+    border: 1px solid var(--mud-palette-lines-default);
+    border-radius: var(--rc-radius-md);
+    box-shadow: var(--rc-shadow-card);
+}
+
+.type-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.type-name {
+    margin: 0;
+    font-family: var(--rc-font-serif);
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--mud-palette-text-primary);
+    overflow-wrap: anywhere;
+}
+
+.type-footer {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--mud-palette-lines-default);
+}
+
+.type-actions {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    gap: 2px;
+    margin: -4px -8px 0 0;
+}
+
+    .type-actions ::deep .mud-button-root {
+        min-width: 0;
+    }
+
+.type-date {
+    font-size: 13px;
+    color: var(--mud-palette-text-disabled);
+    white-space: nowrap;
+}

@@ -19,8 +19,9 @@ Open <http://localhost:5098>, sign up, and log in. The full walkthrough is in [G
 
 - **Reviews** — movies, TV shows, episodes (linked to their show) and custom types, with 1–5 star ratings
 - **Custom review types** — each user defines their own categories (books, podcasts, games…)
-- **Privacy controls** — per-review public/private flag plus a public/private profile
+- **Privacy controls** — per-review public/private flag plus a "Share my journal" switch that hides all your reviews at once
 - **Latest feed & search** — newest public reviews, search by title, author or type
+- **Journal-style UI** — light and dark themes, remembered between visits
 - **Secure accounts** — hashed passwords, cookie sessions that survive page reloads, ownership checks on every edit and delete
 
 ## Tech Stack
@@ -39,7 +40,7 @@ ReflectionCorner.sln
 src/
   ReflectionCorner/            # web app
     Modules/                   # Accounts, ReviewTypes, Reviews, Search
-    Shared/                    # layout and shared components
+    Shared/                    # layouts, theme and shared components
     Infrastructure/            # EF Core, migrations, authentication
 tests/
   ReflectionCorner.Tests/      # service tests
@@ -53,6 +54,6 @@ docs/                          # documentation
 | Guide | Description |
 |-------|-------------|
 | [Getting Started](docs/getting-started.md) | Prerequisites, database setup, first run |
-| [Architecture](docs/architecture.md) | Modules, dependency rules, authentication flow |
+| [Architecture](docs/architecture.md) | Modules, dependency rules, UI conventions, authentication flow |
 | [Configuration](docs/configuration.md) | Connection string, logging, cookie settings |
 | [Testing](docs/testing.md) | Running and writing service tests |

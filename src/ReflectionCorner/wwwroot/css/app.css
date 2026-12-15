@@ -1,0 +1,149 @@
+/* ReflectionCorner base styles.
+   Palette colors come from the MudBlazor theme (Shared/Theme/AppTheme.cs) as --mud-palette-* variables.
+   Tokens without a MudBlazor palette slot are defined here per theme (.rc-light / .rc-dark). */
+
+:root {
+    --rc-font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --rc-font-sans: 'DM Sans', 'Segoe UI', Arial, sans-serif;
+    --rc-font-script: 'Pinyon Script', cursive;
+    --rc-content-width: 1120px;
+    --rc-radius-sm: 6px;
+    --rc-radius-md: 10px;
+    --rc-radius-lg: 16px;
+    --rc-shadow-card: 0 1px 2px rgba(28, 26, 23, 0.06), 0 8px 24px -4px rgba(28, 26, 23, 0.06);
+    --rc-shadow-overlay: 0 24px 64px -8px rgba(13, 10, 8, 0.18);
+}
+
+.rc-light {
+    --rc-sunken: #EFE8DA;
+    --rc-border-strong: #C9BBA2;
+    --rc-accent-soft: #F1E6CC;
+    --rc-accent-on-soft: #7A5C1E;
+    --rc-danger-soft: #F6E1DC;
+    --rc-success-soft: #E3EDDD;
+    --rc-star-empty: #DCD2BF;
+}
+
+.rc-dark {
+    --rc-sunken: #26231E;
+    --rc-border-strong: #4A443A;
+    --rc-accent-soft: #3A311F;
+    --rc-accent-on-soft: #E8CB8C;
+    --rc-danger-soft: #3B201B;
+    --rc-success-soft: #1F2B1D;
+    --rc-star-empty: #3E392F;
+}
+
+html, body {
+    font-family: var(--rc-font-sans);
+    background-color: var(--mud-palette-background, #F6F1E7);
+    color: var(--mud-palette-text-primary, #1C1A17);
+    -webkit-font-smoothing: antialiased;
+}
+
+.rc-app {
+    min-height: 100vh;
+    background-color: var(--mud-palette-background);
+    color: var(--mud-palette-text-primary);
+}
+
+a {
+    color: inherit;
+}
+
+h1:focus {
+    outline: none;
+}
+
+:focus-visible {
+    outline: 2px solid var(--mud-palette-secondary, #A8812F);
+    outline-offset: 2px;
+}
+
+/* Shared helpers */
+.rc-serif {
+    font-family: var(--rc-font-serif);
+}
+
+.rc-overline {
+    font-family: var(--rc-font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mud-palette-secondary);
+}
+
+.rc-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 32px;
+}
+
+.rc-surface {
+    background-color: var(--mud-palette-surface);
+    border: 1px solid var(--mud-palette-lines-default);
+    border-radius: var(--rc-radius-md);
+}
+
+/* Forms */
+.validation-message {
+    color: var(--mud-palette-error);
+    font-size: 13px;
+}
+
+/* Blazor error boundary */
+.blazor-error-boundary {
+    background: #B3412F;
+    padding: 1rem 1.25rem;
+    color: #FFFDF8;
+    border-radius: var(--rc-radius-sm);
+}
+
+    .blazor-error-boundary::after {
+        content: "An error has occurred.";
+    }
+
+.rc-text-secondary {
+    color: var(--mud-palette-text-secondary);
+}
+
+.rc-text-muted {
+    color: var(--mud-palette-text-disabled);
+}
+
+/* 404 (App.razor NotFound) */
+.rc-not-found {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 120px 24px;
+    text-align: center;
+}
+
+/* MudBlazor adjustments for the journal look */
+.mud-button-filled,
+.mud-button-filled:hover,
+.mud-button-filled:active {
+    box-shadow: none;
+}
+
+.mud-dialog {
+    border-radius: var(--rc-radius-lg);
+    box-shadow: var(--rc-shadow-overlay);
+}
+
+    .mud-dialog .mud-dialog-title .mud-typography {
+        font-family: var(--rc-font-serif);
+        font-size: 24px;
+        font-weight: 600;
+        line-height: 1.25;
+    }
+
+    .mud-dialog .mud-dialog-actions {
+        padding: 8px 24px 24px;
+        gap: 4px;
+    }
+
+.mud-popover {
+    border: 1px solid var(--mud-palette-lines-default);
+}

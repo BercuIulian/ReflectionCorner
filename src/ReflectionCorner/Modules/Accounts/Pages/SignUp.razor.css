@@ -1,0 +1,52 @@
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    box-sizing: border-box;
+    padding: 40px;
+    background-color: var(--mud-palette-surface);
+    border: 1px solid var(--mud-palette-lines-default);
+    border-radius: var(--rc-radius-lg);
+    box-shadow: var(--rc-shadow-card);
+}
+
+.auth-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.auth-title {
+    margin: 0;
+    font-family: var(--rc-font-serif);
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--mud-palette-text-primary);
+}
+
+.auth-card ::deep .auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.auth-card ::deep .auth-submit {
+    margin-top: 8px;
+    height: 48px;
+}
+
+.auth-switch {
+    margin: 24px 0 0;
+    text-align: center;
+    font-size: 15px;
+    color: var(--mud-palette-text-secondary);
+}
+
+    .auth-switch a {
+        font-weight: 600;
+        color: var(--mud-palette-secondary);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }

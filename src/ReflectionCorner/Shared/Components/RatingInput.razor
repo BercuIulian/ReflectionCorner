@@ -1,0 +1,51 @@
+<div class="rating-input" role="radiogroup" aria-label="@Label" @onmouseleave="() => hover = null">
+    @for (var i = 1; i <= 5; i++)
+    {
+        var rating = i;
+        <button type="button"
+                class="star-button @(rating <= Shown ? "filled" : "")"
+                role="radio"
+                aria-checked="@(Value == rating ? "true" : "false")"
+                aria-label="@($"Rate {rating} of 5")"
+                @onmouseenter="() => hover = rating"
+                @onfocus="() => hover = rating"
+                @onblur="() => hover = null"
+                @onclick="() => SelectAsync(rating)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" />
+            </svg>
+        </button>
+    }
+    <span class="rating-caption">@Caption</span>
+</div>
+
+@code {
+    private int? hover;
+
+    [Parameter]
+    public int? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<int?> ValueChanged { get; set; }
+
+    [Parameter]
+    public string Label { get; set; } = "Rating";
+
+    private int Shown => hover ?? Value ?? 0;
+
+    private string Caption => Shown switch
+    {
+        1 => "Didn’t work for me",
+        2 => "Had its moments",
+        3 => "Good",
+        4 => "Really good",
+        5 => "Unforgettable",
+        _ => "Not rated yet",
+    };
+
+    private async Task SelectAsync(int rating)
+    {
+        Value = rating;
+        await ValueChanged.InvokeAsync(Value);
+    }
+}

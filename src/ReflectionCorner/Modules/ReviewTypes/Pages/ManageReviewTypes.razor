@@ -1,4 +1,5 @@
 ﻿@page "/manage-review-types"
+@using ReflectionCorner.Modules.ReviewTypes.Components
 @using ReflectionCorner.Modules.ReviewTypes.Services
 @attribute [Authorize]
 @inject ILogger<ManageReviewTypes> Logger
@@ -7,63 +8,111 @@
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
 
-<h3 class="page-title">Manage Review Types</h3>
-<div class="header-bar">    
-    <button class="btn add-btn" @onclick="ShowAddForm">Add New Review Type</button>
-</div>
+<PageTitle>Review types · Reflection Corner</PageTitle>
 
+<PageHeader Title="Review types"
+            Description="Your own categories, next to movies, shows and episodes.">
+    <Actions>
+        @if (!isLoading && !loadFailed && !isCreating)
+        {
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       OnClick="StartCreate">
+                New type
+            </MudButton>
+        }
+    </Actions>
+</PageHeader>
 
-@if (showAddForm)
+@if (isLoading)
 {
-    <div class="card-form">
-        <h4 class="form-title">Add New Review Type</h4>
-        <EditForm Model="@newReviewType" OnValidSubmit="AddReviewType">
-            <DataAnnotationsValidator />
-            <ValidationSummary />
-
-            <div class="form-group">
-                <label for="name">Name:</label>
-                <InputText id="name" @bind-Value="newReviewType.Name" class="form-input" />
+    <div class="types-grid">
+        @for (var i = 0; i < 4; i++)
+        {
+            <div class="skeleton-card rc-surface">
+                <MudSkeleton Width="55%" Height="28px" />
+                <MudSkeleton SkeletonType="SkeletonType.Text" Width="35%" />
             </div>
+        }
+    </div>
+}
+else if (loadFailed)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Text">
+        We couldn't load your review types. Please try again in a moment.
+    </MudAlert>
+}
+else if (customReviewTypes.Count == 0 && !isCreating)
+{
+    <EmptyState Icon="@Icons.Material.Outlined.Category"
+                Title="No custom types yet"
+                Body="Create a type for anything you want to review — books, cars, restaurants."
+                ActionText="Create your first type"
+                OnAction="StartCreate" />
+}
+else
+{
+    <div class="types-grid">
+        @if (isCreating)
+        {
+            <ReviewTypeEditor @key="NewEditorKey"
+                              Label="New type name"
+                              SaveText="Create"
+                              Busy="isSaving"
+                              OnSave="CreateReviewType"
+                              OnCancel="CancelEditing" />
+        }
 
-            <div class="form-group">
-                <label for="desc">Description:</label>
-                <InputTextArea id="desc" @bind-Value="newReviewType.Description" class="form-input" rows="3" />
-            </div>
-
-            <div class="form-actions">
-                <button type="submit" class="btn save-btn">Save</button>
-                <button type="button" class="btn cancel-btn" @onclick="CancelAdd">Cancel</button>
-            </div>
-        </EditForm>
+        @foreach (var reviewType in customReviewTypes)
+        {
+            @if (editingId == reviewType.Id)
+            {
+                <ReviewTypeEditor @key="reviewType.Id"
+                                  InitialName="@reviewType.Name"
+                                  SaveText="Save"
+                                  Busy="isSaving"
+                                  OnSave="name => RenameReviewType(reviewType, name)"
+                                  OnCancel="CancelEditing" />
+            }
+            else
+            {
+                <ReviewTypeCard @key="reviewType.Id"
+                                Model="reviewType"
+                                Disabled="isSaving || deletingId == reviewType.Id"
+                                OnEdit="StartEdit"
+                                OnDelete="DeleteReviewType" />
+            }
+        }
     </div>
 }
 
-
-<div class="review-grid">
-    @foreach (var reviewType in customReviewTypes)
-    {
-        <div class="review-card">
-            <h4 class="review-title">@reviewType.Name</h4>
-            <p class="truncate">@reviewType.Description</p>
-            <p><strong>Created:</strong> @reviewType.CreatedAt.ToShortDateString()</p>
-
-            <div class="review-actions">
-                <button class="btn delete-btn" @onclick="() => DeleteReviewType(reviewType)">Delete</button>
-            </div>
-        </div>
-    }
-</div>
-
-
 @code {
+    private const int NewEditorKey = -1;
+
     private IReadOnlyList<ReviewTypeDto> customReviewTypes = [];
-    private CreateReviewTypeRequest newReviewType = new();
-    private bool showAddForm = false;
+    private bool isLoading = true;
+    private bool loadFailed;
+    private bool isCreating;
+    private int? editingId;
+    private bool isSaving;
+    private int? deletingId;
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadCustomReviewTypes();
+        try
+        {
+            await LoadCustomReviewTypes();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "[ManageReviewTypes.OnInitializedAsync] Failed to load review types");
+            loadFailed = true;
+        }
+        finally
+        {
+            isLoading = false;
+        }
     }
 
     private async Task LoadCustomReviewTypes()
@@ -72,73 +121,108 @@
         customReviewTypes = await ReviewTypeService.GetMineAsync(userId);
     }
 
-    private void ShowAddForm()
+    // Only one editor is open at a time: creating closes a rename and vice versa.
+    private void StartCreate()
     {
-        newReviewType = new CreateReviewTypeRequest();
-        showAddForm = true;
+        editingId = null;
+        isCreating = true;
     }
 
-    private void CancelAdd()
+    private void StartEdit(ReviewTypeDto reviewType)
     {
-        showAddForm = false;
+        isCreating = false;
+        editingId = reviewType.Id;
     }
 
-    private async Task AddReviewType()
+    private void CancelEditing()
     {
-        ReviewTypeResult result;
+        isCreating = false;
+        editingId = null;
+    }
+
+    private Task CreateReviewType(string name) => SaveAsync(
+        userId => ReviewTypeService.CreateAsync(userId, new CreateReviewTypeRequest { Name = name }),
+        "Review type added successfully!",
+        ex => Logger.LogError(ex, "[ManageReviewTypes.CreateReviewType] Creating review type failed unexpectedly"));
+
+    private Task RenameReviewType(ReviewTypeDto reviewType, string name) => SaveAsync(
+        userId => ReviewTypeService.UpdateAsync(reviewType.Id, userId, new UpdateReviewTypeRequest { Name = name }),
+        "Review type renamed.",
+        ex => Logger.LogError(ex, "[ManageReviewTypes.RenameReviewType] Renaming review type {ReviewTypeId} failed unexpectedly", reviewType.Id));
+
+    private async Task SaveAsync(
+        Func<int, Task<ReviewTypeResult>> save, string successMessage, Action<Exception> logError)
+    {
+        isSaving = true;
         try
         {
-            var userId = await CurrentUser.GetRequiredUserIdAsync();
-            result = await ReviewTypeService.CreateAsync(userId, newReviewType);
-        }
-        catch (Exception ex)
-        {
-            Logger.LogError(ex, "[ManageReviewTypes.AddReviewType] Creating review type failed unexpectedly");
-            Snackbar.Add("The review type could not be saved. Please try again.", Severity.Error);
-            return;
-        }
+            ReviewTypeResult result;
+            try
+            {
+                var userId = await CurrentUser.GetRequiredUserIdAsync();
+                result = await save(userId);
+            }
+            catch (Exception ex)
+            {
+                logError(ex);
+                Snackbar.Add("The review type could not be saved. Please try again.", Severity.Error);
+                return;
+            }
 
-        if (!result.Succeeded)
-        {
-            Snackbar.Add(result.Error!, Severity.Warning);
-            return;
-        }
+            // Keep the editor open on a validation failure (e.g. duplicate name) so the user can fix it.
+            if (!result.Succeeded)
+            {
+                Snackbar.Add(result.Error!, Severity.Warning);
+                return;
+            }
 
-        await LoadCustomReviewTypes();
-        Snackbar.Add("Review type added successfully!", Severity.Success);
-        showAddForm = false;
+            await LoadCustomReviewTypes();
+            CancelEditing();
+            Snackbar.Add(successMessage, Severity.Success);
+        }
+        finally
+        {
+            isSaving = false;
+        }
     }
 
     private async Task DeleteReviewType(ReviewTypeDto reviewType)
     {
-        var confirmed = await DialogService.ShowMessageBox(
-            "Delete review type",
-            $"Delete \"{reviewType.Name}\"?",
-            yesText: "Delete",
-            cancelText: "Cancel");
-        if (confirmed != true)
+        var confirmed = await DialogService.ConfirmAsync(
+            $"Delete “{reviewType.Name}”?",
+            "The type will be removed from your journal. Types still used by a review can’t be deleted.",
+            "Delete type");
+        if (!confirmed)
             return;
 
-        ReviewTypeResult result;
+        deletingId = reviewType.Id;
         try
         {
-            var userId = await CurrentUser.GetRequiredUserIdAsync();
-            result = await ReviewTypeService.DeleteAsync(reviewType.Id, userId);
-        }
-        catch (Exception ex)
-        {
-            Logger.LogError(ex, "[ManageReviewTypes.DeleteReviewType] Deleting review type {ReviewTypeId} failed unexpectedly", reviewType.Id);
-            Snackbar.Add("The review type could not be deleted. Please try again.", Severity.Error);
-            return;
-        }
+            ReviewTypeResult result;
+            try
+            {
+                var userId = await CurrentUser.GetRequiredUserIdAsync();
+                result = await ReviewTypeService.DeleteAsync(reviewType.Id, userId);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "[ManageReviewTypes.DeleteReviewType] Deleting review type {ReviewTypeId} failed unexpectedly", reviewType.Id);
+                Snackbar.Add("The review type could not be deleted. Please try again.", Severity.Error);
+                return;
+            }
 
-        if (!result.Succeeded)
-        {
-            Snackbar.Add(result.Error!, Severity.Warning);
-            return;
-        }
+            if (!result.Succeeded)
+            {
+                Snackbar.Add(result.Error!, Severity.Warning);
+                return;
+            }
 
-        await LoadCustomReviewTypes();
-        Snackbar.Add("Review type deleted successfully!", Severity.Success);
+            await LoadCustomReviewTypes();
+            Snackbar.Add("Review type deleted successfully!", Severity.Success);
+        }
+        finally
+        {
+            deletingId = null;
+        }
     }
 }

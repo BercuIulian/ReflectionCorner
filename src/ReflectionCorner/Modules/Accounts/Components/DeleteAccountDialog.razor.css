@@ -1,0 +1,7 @@
+.password-form {
+    margin-top: 16px;
+}
+
+.delete-body ::deep .dialog-error {
+    margin-top: 12px;
+}

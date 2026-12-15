@@ -1,0 +1,38 @@
+.rating-input {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.star-button {
+    width: 36px;
+    height: 36px;
+    padding: 4px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+    line-height: 0;
+    transition: transform 0.1s ease;
+}
+
+    .star-button svg {
+        width: 28px;
+        height: 28px;
+        fill: var(--rc-star-empty);
+        transition: fill 0.1s ease;
+    }
+
+    .star-button.filled svg {
+        fill: var(--mud-palette-secondary);
+    }
+
+    .star-button:hover {
+        transform: scale(1.08);
+    }
+
+.rating-caption {
+    margin-left: 12px;
+    font-size: 14px;
+    color: var(--mud-palette-text-secondary);
+}

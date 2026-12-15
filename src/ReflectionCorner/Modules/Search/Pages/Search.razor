@@ -1,4 +1,5 @@
 ﻿@page "/search"
+@using ReflectionCorner.Modules.Search.Components
 @using ReflectionCorner.Modules.Search.Models
 @using ReflectionCorner.Modules.Search.Services
 @attribute [Authorize]
@@ -6,106 +7,129 @@
 @inject ICurrentUser CurrentUser
 @inject ILogger<Search> Logger
 
-<div class="container mt-5">
-    <h3 class="page-title">Search Reviews</h3>
+<PageTitle>Search · Reflection Corner</PageTitle>
 
+<PageHeader Title="Search"/>
 
-    <div class="card shadow-sm">
-        <div class="card-body p-4">
-            <h4 class="card-title mb-3">Search Criteria</h4>
+<div class="search-card rc-surface">
+<EditForm Model="@searchCriteria" OnValidSubmit="HandleSearch" class="search-form">
+    <DataAnnotationsValidator />
 
-            @if (!string.IsNullOrEmpty(validationMessage))
+    <div class="search-fields">
+        <MudTextField T="string"
+                      @bind-Value="searchCriteria.ReviewTitle"
+                      For="() => searchCriteria.ReviewTitle"
+                      Label="Title"
+                      Placeholder="Any part of the title"
+                      Variant="Variant.Outlined"
+                      Adornment="Adornment.Start"
+                      AdornmentIcon="@Icons.Material.Outlined.Search"
+                      MaxLength="100" />
+
+        <MudTextField T="string"
+                      @bind-Value="searchCriteria.ReviewType"
+                      For="() => searchCriteria.ReviewType"
+                      Label="Type"
+                      Placeholder="Movie or a custom type"
+                      Variant="Variant.Outlined"
+                      MaxLength="50" />
+
+        <MudTextField T="string"
+                      @bind-Value="searchCriteria.Username"
+                      For="() => searchCriteria.Username"
+                      Label="Author"
+                      Placeholder="Username"
+                      Variant="Variant.Outlined"
+                      MaxLength="50" />
+
+        <MudSelect T="string"
+                   @bind-Value="sortOrder"
+                   Label="Date"
+                   Variant="Variant.Outlined"
+                   Dense="true"
+                   Class="sort-select">
+            <MudSelectItem T="string" Value="@NewestFirst">Newest first</MudSelectItem>
+            <MudSelectItem T="string" Value="@OldestFirst">Oldest first</MudSelectItem>
+        </MudSelect>
+
+        <MudButton Variant="Variant.Text" OnClick="ClearSearch" Disabled="isSearching">
+            Clear
+        </MudButton>
+        <MudButton ButtonType="ButtonType.Submit"
+                   Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   Disabled="isSearching"
+                   StartIcon="@(isSearching ? null : Icons.Material.Filled.Search)">
+            @if (isSearching)
             {
-                <div class="alert alert-warning">@validationMessage</div>
+                <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="search-progress" />
+                <span>Searching…</span>
             }
-
-            <EditForm Model="@searchCriteria" OnValidSubmit="HandleSearch">
-                <DataAnnotationsValidator />
-
-                <div class="row mb-4">
-                    <div class="col-md-4 mb-3">
-                        <label for="reviewTitle" class="form-label"><strong>Review Title</strong></label>
-                        <InputText id="reviewTitle" @bind-Value="searchCriteria.ReviewTitle"
-                                   class="form-control form-input" placeholder="Enter review title..." />
-                    </div>
-
-                    <div class="col-md-4 mb-3">
-                        <label for="reviewType" class="form-label"><strong>Review Type</strong></label>
-                        <InputText id="reviewType" @bind-Value="searchCriteria.ReviewType"
-                                   class="form-control form-input" placeholder="e.g., Movie, TVShow..." />
-                    </div>
-
-                    <div class="col-md-4 mb-3">
-                        <label for="username" class="form-label"><strong>Username</strong></label>
-                        <InputText id="username" @bind-Value="searchCriteria.Username"
-                                   class="form-control form-input" placeholder="Enter username..." />
-                    </div>
-                </div>
-
-                <div class="d-flex gap-2 justify-content-end">
-                    <button type="submit" class="btn btn-primary" disabled="@isSearching">
-                        @if (isSearching)
-                        {
-                            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
-                            <span>Searching...</span>
-                        }
-                        else
-                        {
-                            <span>Search</span>
-                        }
-                    </button>
-                    <button type="button" class="btn btn-secondary" @onclick="ClearSearch">Clear</button>
-                </div>
-            </EditForm>
-        </div>
+            else
+            {
+                <span>Search</span>
+            }
+        </MudButton>
     </div>
 
-    @if (hasSearched)
+    @if (!string.IsNullOrEmpty(validationMessage))
     {
-        <div class="mt-4">
-            <h5>Search Results (@searchResults.Count found)</h5>
-        </div>
-
-        @if (searchResults.Any())
-        {
-            <div class="row g-3 mt-2">
-                @foreach (var result in searchResults)
-                {
-                    <div class="col-md-4">
-                        <div class="card h-100 shadow-sm">
-                            <div class="card-body">
-                                <h5 class="card-title">@result.Title</h5>
-                                <p class="mb-1"><strong>By:</strong> @result.Username</p>
-                                <p class="mb-1"><strong>Type:</strong> @result.ReviewTypeName</p>
-                                @if (result.ReviewType != ReviewType.TVShow)
-                                {
-                                    <p class="mb-1"><strong>Rating:</strong> @result.Rating/5</p>
-                                    <p class="text-muted small mb-2">@result.Content</p>
-                                }
-                                <p class="text-muted small"><strong>Created:</strong> @result.CreatedAt.ToShortDateString()</p>
-                            </div>
-                        </div>
-                    </div>
-                }
-            </div>
-        }
-        else
-        {
-            <div class="alert alert-info mt-3">
-                <strong>No Results Found:</strong> No reviews match your search criteria. Try adjusting your search terms.
-            </div>
-        }
+        <MudAlert Severity="Severity.Warning" Variant="Variant.Text" Dense="true" Class="search-alert">
+            @validationMessage
+        </MudAlert>
     }
+</EditForm>
 </div>
 
+@if (hasSearched)
+{
+    @if (searchFailed)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Text" Class="results-alert">
+            Something went wrong while searching. Please try again in a moment.
+        </MudAlert>
+    }
+    else if (searchResults.Count == 0)
+    {
+        <EmptyState Icon="@Icons.Material.Outlined.SearchOff"
+                    Title="No reviews match your search"
+                    Body="Try a shorter title, another type or a different author."
+                    ActionText="Clear search"
+                    OnAction="ClearSearch" />
+    }
+    else
+    {
+        <h2 class="results-heading">@ResultsHeading</h2>
 
+        <div class="rc-grid-3">
+            @foreach (var result in SortedResults)
+            {
+                <ReviewCard @key="result.Id"
+                            Model="result"
+                            Variant="ReviewCardVariant.Search" />
+            }
+        </div>
+    }
+}
 
 @code {
-    private SearchCriteria searchCriteria = new SearchCriteria();
-    private List<SearchResult> searchResults = new List<SearchResult>();
-    private bool hasSearched = false;
-    private bool isSearching = false;
+    private const string NewestFirst = "newest";
+    private const string OldestFirst = "oldest";
+
+    private SearchCriteria searchCriteria = new();
+    private IReadOnlyList<ReviewCardModel> searchResults = [];
+    private string sortOrder = NewestFirst;
+    private bool hasSearched;
+    private bool isSearching;
+    private bool searchFailed;
     private string? validationMessage;
+
+    private string ResultsHeading => searchResults.Count == 1 ? "1 result" : $"{searchResults.Count} results";
+
+    // Sorting is client-side over the loaded results, so changing it re-orders without searching again.
+    private IEnumerable<ReviewCardModel> SortedResults => sortOrder == OldestFirst
+        ? searchResults.OrderBy(r => r.CreatedAt)
+        : searchResults.OrderByDescending(r => r.CreatedAt);
 
     private async Task HandleSearch()
     {
@@ -117,15 +141,18 @@
         }
 
         isSearching = true;
+        searchFailed = false;
         try
         {
             var currentUserId = await CurrentUser.GetRequiredUserIdAsync();
-            searchResults = await SearchService.SearchReviewsAsync(searchCriteria, currentUserId);
+            var results = await SearchService.SearchReviewsAsync(searchCriteria, currentUserId);
+            searchResults = results.Select(result => result.ToCard()).ToList();
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "[Search.HandleSearch] Search failed");
-            searchResults = new List<SearchResult>();
+            searchResults = [];
+            searchFailed = true;
         }
         finally
         {
@@ -137,8 +164,10 @@
     private void ClearSearch()
     {
         searchCriteria = new SearchCriteria();
-        searchResults = new List<SearchResult>();
+        searchResults = [];
+        sortOrder = NewestFirst;
         hasSearched = false;
+        searchFailed = false;
         validationMessage = null;
     }
 }

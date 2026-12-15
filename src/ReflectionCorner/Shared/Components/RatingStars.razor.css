@@ -1,0 +1,25 @@
+.rating-stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    line-height: 0;
+}
+
+.star {
+    width: 14px;
+    height: 14px;
+    fill: var(--rc-star-empty);
+}
+
+    .star.filled {
+        fill: var(--mud-palette-secondary);
+    }
+
+.large {
+    gap: 6px;
+}
+
+    .large .star {
+        width: 28px;
+        height: 28px;
+    }

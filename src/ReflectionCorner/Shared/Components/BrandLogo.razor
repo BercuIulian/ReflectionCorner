@@ -1,0 +1,12 @@
+<a class="brand @(Large ? "brand-large" : "")" href="@Href" aria-label="Reflection Corner home">
+    <img class="brand-mark" src="images/logo-mark.png" alt="" />
+    <span class="brand-wordmark">Reflection Corner</span>
+</a>
+
+@code {
+    [Parameter]
+    public string Href { get; set; } = "/";
+
+    [Parameter]
+    public bool Large { get; set; }
+}

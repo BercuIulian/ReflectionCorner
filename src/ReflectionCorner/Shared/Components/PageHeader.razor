@@ -1,0 +1,31 @@
+<header class="page-header">
+    <div class="page-header-text">
+        @if (!string.IsNullOrWhiteSpace(Overline))
+        {
+            <span class="rc-overline">@Overline</span>
+        }
+        <h1 class="page-title">@Title</h1>
+        @if (!string.IsNullOrWhiteSpace(Description))
+        {
+            <p class="page-description">@Description</p>
+        }
+    </div>
+    @if (Actions is not null)
+    {
+        <div class="page-header-actions">@Actions</div>
+    }
+</header>
+
+@code {
+    [Parameter]
+    public string? Overline { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    public string? Description { get; set; }
+
+    [Parameter]
+    public RenderFragment? Actions { get; set; }
+}

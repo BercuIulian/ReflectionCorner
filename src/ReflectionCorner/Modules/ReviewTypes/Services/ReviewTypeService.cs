@@ -49,6 +49,32 @@ internal sealed class ReviewTypeService(
         return ReviewTypeResult.Success();
     }
 
+    public async Task<ReviewTypeResult> UpdateAsync(int reviewTypeId, int userId, UpdateReviewTypeRequest request, CancellationToken ct = default)
+    {
+        var name = request.Name.Trim();
+
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        var type = await db.CustomReviewTypes.FirstOrDefaultAsync(t => t.Id == reviewTypeId && t.UserId == userId, ct);
+        if (type is null)
+        {
+            logger.LogWarning("[ReviewTypeService.UpdateAsync] Type {ReviewTypeId} not found or not owned by user {UserId}", reviewTypeId, userId);
+            return ReviewTypeResult.Failure(NotFound);
+        }
+
+        var normalized = name.ToLower();
+        if (await db.CustomReviewTypes.AnyAsync(t => t.UserId == userId && t.Id != reviewTypeId && t.Name.ToLower() == normalized, ct))
+        {
+            logger.LogWarning("[ReviewTypeService.UpdateAsync] Duplicate type name {Name} for user {UserId}", name, userId);
+            return ReviewTypeResult.Failure(DuplicateName);
+        }
+
+        type.Name = name;
+        await db.SaveChangesAsync(ct);
+
+        logger.LogInformation("[ReviewTypeService.UpdateAsync] Review type {ReviewTypeId} renamed by user {UserId}", reviewTypeId, userId);
+        return ReviewTypeResult.Success();
+    }
+
     public async Task<ReviewTypeResult> DeleteAsync(int reviewTypeId, int userId, CancellationToken ct = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
